@@ -89,7 +89,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .board{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:start;position:sticky;top:16px}
 @media(max-width:960px){.board{position:static}}
 .board ol,.fin{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
-.board li,.fin li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.4em;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.board ol li,.fin li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.4em;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg)}
 .board li.now{outline:2px solid var(--red)}
 .rk{font-family:"Black Han Sans";color:var(--mute)}
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -116,12 +116,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BANK='사과 바나나 딸기 포도 수박 참외 복숭아 배추 당근 감자 고구마 양파 마늘 오이 호박 토마토 옥수수 버섯 콩나물 시금치 고추 보리 밀가루 라면 국수 김치 된장 간장 소금 설탕 우유 치즈 버터 계란 햄버거 피자 치킨 김밥 비빔밥 냉면 만두 떡볶이 짜장면 초밥 커피 녹차 주스 콜라 맥주 소주 와인 사탕 초콜릿 과자 아이스크림 케이크 쿠키 팝콘 도시락 반찬 수프 샐러드 고양이 강아지 토끼 호랑이 사자 코끼리 기린 원숭이 여우 늑대 사슴 돼지 염소 오리 거위 독수리 참새 비둘기 까치 앵무새 펭귄 부엉이 상어 고래 돌고래 문어 오징어 새우 조개 거북이 개구리 악어 공룡 나비 개미 모기 거미 매미 잠자리 지렁이 달팽이 다람쥐 낙타 박쥐 햄스터 금붕어 해파리 불가사리 나무 장미 해바라기 벚꽃 튤립 국화 민들레 소나무 대나무 잔디 이끼 선인장 단풍 낙엽 열매 씨앗 뿌리 줄기 하늘 구름 태양 무지개 바람 천둥 번개 안개 이슬 서리 태풍 홍수 가뭄 지진 화산 바다 파도 호수 폭포 언덕 계곡 동굴 사막 해변 들판 빙하 우주 행성 지구 은하 혜성 노을 새벽 아침 저녁 여름 가을 겨울 계절 날씨 아파트 부엌 화장실 거실 침대 의자 책상 소파 옷장 냉장고 세탁기 전자레인지 텔레비전 컴퓨터 노트북 휴대폰 시계 거울 창문 열쇠 자물쇠 커튼 이불 베개 담요 수건 비누 칫솔 치약 샴푸 빗자루 쓰레기통 우산 가방 지갑 안경 모자 장갑 목도리 양말 신발 운동화 구두 치마 바지 셔츠 넥타이 단추 지퍼 반지 목걸이 귀걸이 화장품 향수 가위 망치 드라이버 바늘 테이프 연필 볼펜 지우개 공책 필통 크레파스 물감 종이 봉투 편지 우표 택배 상자 풍선 촛불 성냥 라이터 전구 손전등 배터리 콘센트 전선 리모컨 카메라 사진 앨범 액자 달력 인형 장난감 퍼즐 주사위 카드 체스 바둑 줄넘기 팽이 그네 미끄럼틀 시소 학교 교실 칠판 교과서 숙제 시험 성적 졸업 입학 학생 친구 방학 소풍 운동회 급식 도서관 박물관 미술관 병원 약국 은행 우체국 경찰서 소방서 시장 마트 백화점 편의점 식당 카페 빵집 서점 미용실 세탁소 호텔 공항 항구 기차역 정류장 터미널 공원 놀이터 동물원 수족관 영화관 극장 경기장 수영장 체육관 교회 성당 궁궐 다리 터널 고속도로 신호등 횡단보도 주차장 공장 발전소 농장 목장 과수원 감옥 법원 시청 자동차 버스 택시 기차 지하철 비행기 헬리콥터 요트 잠수함 자전거 오토바이 트럭 구급차 소방차 경찰차 로켓 우주선 엘리베이터 에스컬레이터 썰매 스케이트 스키 의사 간호사 경찰 소방관 군인 요리사 가수 배우 화가 작가 기자 판사 변호사 농부 어부 광부 목수 미용사 운전사 비행사 우주인 과학자 발명가 탐정 마술사 광대 왕비 공주 왕자 해적 마녀 유령 천사 악마 요정 거인 난쟁이 로봇 외계인 좀비 도둑 스파이 영웅 괴물 축구 야구 농구 배구 탁구 테니스 골프 수영 마라톤 태권도 씨름 권투 볼링 당구 낚시 등산 캠핑 여행 산책 요가 줄다리기 달리기 음악 노래 피아노 기타 바이올린 드럼 트럼펫 플루트 하모니카 오케스트라 합창 콘서트 발레 영화 드라마 만화 게임 소설 동화 그림 조각 연극 뮤지컬 서커스 마술 축제 생일 결혼 크리스마스 설날 추석 장례식 선물 파티 사랑 우정 행복 슬픔 분노 기쁨 두려움 외로움 질투 용기 희망 기억 추억 비밀 약속 거짓말 진실 자유 평화 전쟁 운명 행운 실수 성공 실패 시간 미래 과거 소문 비명 웃음 눈물 한숨 상상 고민 걱정 후회 칭찬 대화 질문 대답 퀴즈 전기 자석 얼음 증기 소리 그림자 온도 무게 속도 높이 크기 모양 색깔 냄새 소음 에너지 원자력 태양광 나침반 망원경 현미경 사다리 밧줄 그물 깃발 왕관 보석 다이아몬드 동전 지폐 월급 세금 보험 계약서 영수증 신문 잡지 광고 뉴스 방송 라디오 전화 문자 이메일 인터넷 머리 얼굴 눈썹 어깨 손가락 무릎 배꼽 심장 머리카락 수염 주름 감기 기침 붕대 마스크 휠체어 목발 가족 아빠 엄마 할머니 할아버지 누나 동생 아기 쌍둥이 손님 주인 직원 회사 회의 출근 퇴근 휴가 월요일 주말 기념일';
+const BANK='사과 딸기 포도 수박 참외 복숭아 배추 당근 감자 고구마 양파 마늘 오이 호박 옥수수 버섯 콩나물 시금치 고추 보리 밀가루 국수 김치 된장 간장 소금 설탕 우유 계란 김밥 비빔밥 냉면 만두 떡볶이 초밥 녹차 맥주 소주 사탕 과자 도시락 반찬 고양이 강아지 토끼 호랑이 사자 코끼리 기린 원숭이 여우 늑대 사슴 돼지 염소 오리 거위 독수리 참새 비둘기 까치 앵무새 부엉이 상어 고래 돌고래 문어 오징어 새우 조개 거북이 개구리 악어 공룡 나비 개미 모기 거미 매미 지렁이 달팽이 다람쥐 낙타 박쥐 금붕어 해파리 불가사리 나무 장미 해바라기 벚꽃 국화 민들레 소나무 대나무 잔디 이끼 선인장 단풍 낙엽 열매 씨앗 뿌리 줄기 하늘 구름 태양 무지개 바람 천둥 번개 안개 이슬 서리 태풍 홍수 가뭄 지진 화산 바다 파도 호수 폭포 언덕 계곡 동굴 사막 해변 들판 빙하 우주 행성 지구 은하 혜성 노을 새벽 아침 저녁 여름 가을 겨울 계절 날씨 부엌 화장실 거실 침대 의자 책상 옷장 냉장고 세탁기 시계 거울 창문 열쇠 자물쇠 이불 베개 담요 수건 비누 칫솔 치약 빗자루 쓰레기통 우산 가방 지갑 안경 모자 장갑 목도리 양말 신발 운동화 구두 치마 바지 단추 반지 목걸이 화장품 향수 가위 망치 바늘 연필 지우개 공책 필통 물감 종이 봉투 편지 우표 택배 상자 풍선 촛불 성냥 전구 손전등 사진 액자 달력 인형 장난감 주사위 바둑 줄넘기 팽이 그네 미끄럼틀 학교 교실 칠판 교과서 숙제 시험 성적 졸업 입학 학생 친구 방학 소풍 운동회 급식 도서관 박물관 미술관 병원 약국 은행 우체국 경찰서 소방서 시장 백화점 편의점 식당 빵집 서점 미용실 세탁소 공항 항구 기차역 정류장 공원 놀이터 동물원 수족관 영화관 극장 경기장 수영장 체육관 교회 성당 궁궐 고속도로 신호등 횡단보도 주차장 공장 발전소 농장 목장 과수원 감옥 법원 자동차 기차 지하철 비행기 잠수함 자전거 구급차 소방차 경찰차 썰매 의사 간호사 경찰 소방관 군인 요리사 가수 배우 화가 작가 기자 판사 변호사 농부 어부 광부 목수 미용사 운전사 비행사 우주인 과학자 발명가 탐정 마술사 광대 왕비 공주 왕자 해적 마녀 유령 천사 악마 요정 거인 난쟁이 외계인 도둑 영웅 괴물 축구 야구 농구 배구 탁구 수영 태권도 씨름 권투 당구 낚시 등산 여행 산책 요가 줄다리기 달리기 음악 노래 합창 영화 만화 소설 동화 그림 조각 연극 마술 축제 생일 결혼 설날 추석 장례식 선물 사랑 우정 행복 슬픔 분노 기쁨 두려움 외로움 질투 용기 희망 기억 추억 비밀 약속 거짓말 진실 자유 평화 전쟁 운명 행운 실수 성공 실패 시간 미래 과거 소문 비명 웃음 눈물 한숨 상상 고민 걱정 후회 칭찬 대화 질문 대답 전기 자석 얼음 증기 소리 그림자 온도 무게 속도 높이 크기 모양 색깔 냄새 소음 나침반 망원경 현미경 사다리 밧줄 그물 깃발 왕관 보석 동전 지폐 월급 세금 보험 계약서 영수증 신문 잡지 광고 방송 전화 문자 머리 얼굴 눈썹 어깨 손가락 무릎 배꼽 심장 머리카락 수염 주름 감기 기침 붕대 목발 가족 아빠 엄마 할머니 할아버지 누나 동생 아기 쌍둥이 손님 주인 직원 회사 회의 출근 퇴근 휴가 월요일 주말 기념일 떡 밥 죽 찌개 부침개 나물 미역 두부 갈비 불고기 삼겹살 족발 보쌈 순대 어묵 젓갈 식혜 수정과 막걸리 약과 엿 꿀 참기름 고춧가루 식초 후추 쌀 찹쌀 콩 팥 땅콩 호두 밤 대추 곶감 귤 자두 살구 앵두 매실 유자 석류 양배추 상추 깻잎 부추 미나리 생강 연근 도라지 인삼 고사리 무 송편 떡국 팥죽 호떡 붕어빵 튀김 주먹밥 누룽지 숭늉 칼국수 수제비 삼계탕 미역국 설렁탕 곰탕 잡채 김치찌개 된장찌개 소 닭 개 쥐 뱀 곰 두루미 제비 까마귀 갈매기 낙지 꽃게 게 가재 고등어 꽁치 갈치 멸치 연어 참치 장어 미꾸라지 붕어 잉어 물개 코뿔소 얼룩말 표범 고슴도치 너구리 두더지 수달 족제비 노루 고라니 멧돼지 기러기 올빼미 딱따구리 꿩 타조 칠면조 황소 송아지 망아지 병아리 나방 메뚜기 귀뚜라미 사마귀 바퀴벌레 벼룩 지네 전갈 도마뱀 전복 굴 홍합 가오리 꼴뚜기 해삼 성게 산 강 바위 돌 모래 흙 진흙 섬 숲 늪 연못 샘 시냇물 개울 냇가 절벽 봉우리 평야 초원 갯벌 물결 밀물 썰물 소나기 장마 함박눈 고드름 우박 별 달 해 은하수 새싹 꽃잎 가시 덩굴 연꽃 무궁화 진달래 개나리 수선화 백합 동백꽃 나팔꽃 갈대 억새 버드나무 은행나무 단풍나무 감나무 밤나무 숟가락 젓가락 그릇 접시 냄비 주전자 국자 도마 칼 다리미 빨래 옷걸이 바구니 항아리 장독대 밥솥 선풍기 난로 지팡이 방석 돗자리 병풍 빗 손수건 도장 저금통 열쇠고리 수첩 일기장 구슬 윷놀이 이쑤시개 휴지 물병 쟁반 찻잔 보자기 바가지 맷돌 절구 가마솥 화로 등잔 호롱불 촛대 장구 꽹과리 징 가야금 거문고 피리 단소 해금 마을 동네 골목 시골 도시 바닷가 등대 탑 절 무덤 우물 나루터 장터 방앗간 대장간 초가집 기와집 한옥 마당 지붕 계단 벽 문 담장 울타리 창고 다락방 지하실 옥상 굴뚝 대문 현관 교수 경찰관 우체부 은행원 회사원 사장 비서 점원 조종사 선장 선원 해녀 무당 스님 신부 목사 수녀 시인 소설가 작곡가 지휘자 무용가 조각가 사진사 약사 수의사 왕 신하 장군 양반 머슴 포졸 사또 도깨비 구미호 산신령 선녀 코 입 귀 혀 목 팔 손 발 발가락 손톱 발톱 뼈 피 땀 침 등 허리 엉덩이 가슴 턱 이마 눈동자 속눈썹 입술 뇌 폐 콧물 하품 재채기 딸꾹질 주근깨 보조개 여드름 상처 흉터 멍 돌잔치 환갑 제사 성묘 세배 세뱃돈 김장 단오 한가위 입학식 졸업식 수학여행 결혼식 신혼여행 집들이 소원 술래잡기 가위바위보 연날리기 널뛰기 강강술래 탈춤 판소리 사물놀이 부채춤 거북선 한글 태극기 애국가 보물 등불 횃불 불꽃 불꽃놀이 폭죽 화살 활 방패 갑옷 대포 총 군함 뗏목 돛단배 나룻배 마차 수레 인력거 손수레 유모차 일기 책 그림책 만화책 붓 먹 벼루 도화지 색종이 풀 돋보기 온도계 주사 약 반창고 걸레 양동이 대야 수도꼭지 세면대 욕조 변기 이부자리 장롱 서랍 책장 식탁 밥상 우주선 원자력 태양광';
 const ENV='<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="2" y="2" width="116" height="76" rx="6" class="e1"/><path d="M2 8 L60 46 L118 8" class="e2"/><circle cx="60" cy="46" r="9" class="e3"/></svg>';
 const KEY='hiddenword-v1';
-const fresh=()=>({screen:'setup',cfg:{bankVer:4,n:5,names:['','','','','','','',''],pieces:1,hintMin:15,guessMin:5,maxHints:10,stop:95,bank:BANK},players:[],envs:[],round:1,order:[],turn:0,phase:1,hints:[],pc:0,done:false,stopHit:false,deadline:0,left:null,dealer:0,cover:true,sel:null,guesses:[],gi:0,gdeadline:0,opened:false,extra:false,endReason:'',log:[],cache:{},peek:0});
+const fresh=()=>({screen:'setup',cfg:{bankVer:6,n:5,names:['','','','','','','',''],pieces:1,hintMin:15,guessMin:5,maxHints:10,stop:95,bank:BANK},players:[],envs:[],round:1,order:[],turn:0,phase:1,hints:[],pc:0,done:false,stopHit:false,deadline:0,left:null,dealer:0,cover:true,sel:null,guesses:[],gi:0,gdeadline:0,opened:false,extra:false,endReason:'',log:[],cache:{},peek:0});
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
-let S=Object.assign(fresh(),load()||{});if(S.cfg.bankVer!==4){S.cfg.bank=BANK;S.cfg.bankVer=4}
+let S=Object.assign(fresh(),load()||{});if(S.cfg.bankVer!==6){S.cfg.bank=BANK;S.cfg.bankVer=6}
 let AI=null,aiState='wait',busy=false,msg='',armReset=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const go=()=>{save();render()};
@@ -139,16 +139,26 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
    방송 AI처럼 단어 벡터 하나가 세 기준을 함께 담는다:
    의미적 거리·문맥적 공생 → 벡터 코사인(같은 문맥에 쓰이는 단어일수록 가깝고, 반의어도 가까움)
    관계적 구조 → 두 단어의 '가장 가까운 이웃 30개'가 얼마나 겹치는가
-   점수 = 전체 사전(명사 3만 6천 개) 안에서 히든 워드와 가까운 순위를 %로 바꾼 값 */
-const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,cache:new Map()};
+   점수 = 자주 쓰는 명사 15,509개 안에서 히든 워드와 가까운 순위를 %로 바꾼 값 */
+/* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
+   정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
+const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
 async function loadEngine(){
   try{
     const get=(u,k)=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
     const bin=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-    const [t,v,b,rl]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({}))]);
+    const [t,v,b,rl,ex]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null)]);
     ENG.rel=rl||{};
-    ENG.vocab=t.split('\n');ENG.N=ENG.vocab.length;ENG.idx=new Map(ENG.vocab.map((w,i)=>[w,i]));
-    ENG.X=new Int8Array(v);ENG.nb=new Uint16Array(b);ENG.D=ENG.X.length/ENG.N;
+    const base=t.split('\n'),ew=(ex&&ex.words)||[];
+    ENG.base=base.length;ENG.vocab=base.concat(ew);ENG.N=ENG.vocab.length;ENG.idx=new Map(ENG.vocab.map((w,i)=>[w,i]));
+    const bx=new Int8Array(v),bn=new Uint16Array(b);
+    if(ew.length){
+      const xx=new Int8Array(bin(ex.vec)),nn=new Uint16Array(bin(ex.nb));
+      ENG.X=new Int8Array(bx.length+xx.length);ENG.X.set(bx);ENG.X.set(xx,bx.length);
+      ENG.nb=new Uint16Array(bn.length+nn.length);ENG.nb.set(bn);ENG.nb.set(nn,bn.length);
+    }else{ENG.X=bx;ENG.nb=bn}
+    ENG.noAns=new Set((ex&&ex.noAnswer)||[]);ENG.alias=(ex&&ex.alias)||{};
+    ENG.D=ENG.X.length/ENG.N;
     aiState=ENG.D===128&&ENG.nb.length===ENG.N*ENG.K?'on':'off';
   }catch(e){aiState='off'}
   const keep=$('#hint')?$('#hint').value:null;render();if(keep!=null&&$('#hint'))$('#hint').value=keep;
@@ -166,7 +176,7 @@ function table(h){
   }
   const order=Array.from({length:REVEAL_MAX},(_,i)=>i).sort((a,b)=>raw[b]-raw[a]);
   const top=Float32Array.from(order,j=>raw[j]);
-  const t={cos,ov,raw,order,top};ENG.cache.set(h,t);return t;
+  const t={cos,ov,sc,raw,order,top};ENG.cache.set(h,t);return t;
 }
 /* 눈금: 자주 쓰는 명사 1만 6천 개 중 히든 워드와 가까운 순위 → %
    (방송처럼 좋은 힌트는 95% 이상이 자주 나오고, 무관한 단어는 한 자릿수까지 떨어짐) */
@@ -185,40 +195,98 @@ function crank(t,x){let lo=0,hi=t.top.length;while(lo<hi){const m=(lo+hi)>>1;if(
 /* 관계적 구조 보정: 동의어·상위어/하위어·반의어는 방송처럼 95% 이상, 한 단계 위 범주는 90% 안팎 */
 const REL_NAME={s:'동의어',h:'상위어·하위어',a:'반의어',g:'넓은 범주',c:'같은 종류(낮춤)'};
 const KINDS=new Set('과일 채소 곡식 음식 음료 술 간식 양념 동물 새 곤충 물고기 해산물 파충류 양서류 벌레 꽃 나무 가구 가전제품 전자제품 옷 신발 장신구 잡화 생활용품 도구 문구 장난감 놀이기구 교통수단 직업 왕족 상상의존재 운동 취미 악기 보석 색깔 요일 천체 계절 방 화장품 조명 전기용품 실험도구 건물 가게 장소 지형 날씨 자연재해 병 의료용품 가족 신체'.split(' '));
-function relOf(h,w){const r=ENG.rel&&ENG.rel[h];if(!r)return null;for(const k of['s','h','a','g'])if(r[k]&&r[k].includes(w))return k;const q=ENG.rel[w];if(q&&q.h){const A=(r.h||[]).concat(r.g||[]),B=q.h.concat(q.g||[]);if((r.h||[]).some(x=>KINDS.has(x)&&B.includes(x))||q.h.some(x=>KINDS.has(x)&&A.includes(x)))return'c'}return null}
-function relFloor(k,c){const x=Math.max(0,Math.min(1,c));return k==='s'?Math.min(99.4,97+2*x):k==='h'||k==='a'?Math.min(98.9,95.3+3*x):k==='g'?Math.min(94.5,88+6*x):0}
-function withRel(o,h,w){const k=relOf(h,w);if(!k)return o;if(k==='c'){o.rel=REL_NAME.c;o.cap=Math.round((70+10*Math.max(0,Math.min(1,(o.v||40)/100)))*100)/100;return o}const f=Math.round(relFloor(k,(o.v||40)/100)*100)/100;if(f>o.s){o.s=f}o.rel=REL_NAME[k];return o}
-/* 글자 닮음: 음절·자모가 많이 겹치면 높게 (바다-바닷가, 사과-사관 등) */
+function relOf(h,w){const RL=ENG.rel||{},r=RL[h]||{},q=RL[w]||{};for(const k of['s','h','a','g'])if((r[k]&&r[k].includes(w))||(q[k]&&q[k].includes(h)))return k;if(q.h&&RL[h]){const A=(r.h||[]).concat(r.g||[]),B=q.h.concat(q.g||[]);if((r.h||[]).some(x=>KINDS.has(x)&&B.includes(x))||q.h.some(x=>KINDS.has(x)&&A.includes(x)))return'c'}return null}
+function relFloor(k,c){const x=Math.max(0,Math.min(1,c));return k==='s'?Math.min(99.4,97+2*x):k==='a'?Math.min(98.9,95.3+3*x):k==='h'?Math.min(98.9,Math.max(88,86+22*x)):k==='g'?Math.min(94.5,88+6*x):0}
+function withRel(o,h,w){const k=relOf(h,w);if(!k)return o;if(k==='c')return o;/* 같은 종류(호랑이-사자) 상한은 관계 사전에 실린 단어에만 걸려 들쭉날쭉해서 없앰 */const f=Math.round(relFloor(k,(o.v||40)/100)*100)/100;if(f>o.s){o.s=f}o.rel=REL_NAME[k];return o}
+/* 자모 분해 (글자 닮음 계산용) */
 function jamo(w){const t=[];for(const ch of w){const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171){t.push(ch);continue}t.push('c'+((c/588)|0),'v'+(((c%588)/28)|0));if(c%28)t.push('j'+(c%28))}return t}
 function dice(a,b){if(!a.length||!b.length)return 0;const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);let n=0;for(const x of b){const k=m.get(x);if(k){n++;m.set(x,k-1)}}return 2*n/(a.length+b.length)}
 const bi=t=>t.slice(1).map((x,i)=>t[i]+x);
 function lcs(a,b){const d=Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let p=0;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=a[i-1]===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t}}return d[b.length]}
 const lr=(a,b)=>2*lcs(a,b)/(a.length+b.length);
-function ortho(h,w){return .6*lr([...h],[...w])+.4*lr(jamo(h),jamo(w))}
-const ORT=[[.25,0],[.3,75],[.4,86],[.5,92],[.6,95.5],[.75,97.5],[1,99]];
-function orthoPct(o){if(o<ORT[0][0])return 0;for(let i=1;i<ORT.length;i++){const[x0,y0]=ORT[i-1],[x1,y1]=ORT[i];if(o<=x1)return y0+(y1-y0)*(o-x0)/(x1-x0)}return 99}
-function withOrtho(o,h,w){const f=Math.round(orthoPct(ortho(h,w))*100)/100;if(f>o.s){o.s=f;o.orth=true}if(o.cap!=null&&o.s>o.cap){o.s=o.cap;o.orth=false}return o}
-function splitWord(w){
-  const I=ENG.idx;let best=null;
-  for(let i=1;i<w.length;i++){const a=w.slice(0,i),b=w.slice(i);if(I.has(a)&&I.has(b)){const m=Math.min(a.length,b.length);if(!best||m>best.m)best={m,p:[I.get(a),I.get(b)]}}}
-  if(best)return best.p;
-  for(let i=1;i<w.length-1;i++)for(let j=i+1;j<w.length;j++){const a=w.slice(0,i),b=w.slice(i,j),c=w.slice(j);if(I.has(a)&&I.has(b)&&I.has(c))return[I.get(a),I.get(b),I.get(c)]}
+/* 글자 닮음은 '거의 같은 철자'일 때만: 자모 하나 차이(바다-바닥), 앞부분이 그대로 겹침(바다-바닷가).
+   글자 하나만 겹치는 경우(가수-김민수)는 점수를 주지 않고, 글자만으로는 95% 즉시 종료가 나오지 않게 94% 이하로 둔다. */
+function lev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+function orthoPct(h,w){
+  const a=jamo(h),b=jamo(w),L=Math.max(a.length,b.length);if(!a.length||!b.length)return 0;
+  const pre=(x,y)=>x.length<y.length&&x.every((c,i)=>c===y[i]);
+  if(pre(a,b)||pre(b,a)){const r=Math.min(a.length,b.length)/L;return r>=.5?Math.min(90,80+10*r):0}
+  const d=lev(a,b);
+  return d===1&&L>=4?88:d===2&&L>=6?75:0;
+}
+function withOrtho(o,h,w){const f=Math.round(orthoPct(h,w)*100)/100;if(f>o.s){o.s=f;o.orth=true}if(o.cap!=null&&o.s>o.cap){o.s=o.cap;o.orth=false}return o}
+/* ── 사전에 없는 말도 거절하지 않고 해석한다 ──
+   별칭(bts→방탄소년단) → 사전 단어 → 조사·어미 떼기(학교에서→학교, 기쁘다→기쁨)
+   → 합성어 쪼개기(영상통화→영상+통화) → 사람 이름(김민수) → 철자가 겹치는 사전 단어로 추정(점수 낮춤) */
+const JOSA='에서부터 으로부터 에게서 한테서 이라고 이라는 이에요 입니다 에서 에게 한테 께서 으로 이랑 하고 처럼 보다 까지 부터 마다 조차 밖에 이나 이든 이고 이다 이야 예요 들이 들은 들을 들의 들도 들 을 를 이 가 은 는 의 에 로 와 과 도 만 랑 야 님 씨 께 요'.split(' ');
+const ONE=new Set('집 꽃 물 불 차 밤 산 강 길 빵 옷 배 눈 손 발 돌 금 은 왕 신 술 밥 떡 국 책 문 방 별 달 해 땅 숲 섬 비 춤 털 뼈 피 꿈 맛 말 소 개 닭 쥐 곰 새 벌 게 굴 콩 팥 쌀 김 무 파 실 줄 공 칼 총 활 표 판 탑 성 절 종 북 연 철 동 옥 약 독 빛 색 땀 침 키 힘 몸 귀 코 입 이 목 등 팔 낮 봄 숨 잠 일 값 돈 글 벽 창 알 잎 뿔 쇠 흙 늪 못 샘'.split(' '));
+const SURNAME=new Set([...'김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부']);
+const inv=w=>ENG.idx.has(w);
+const jong=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c<0||c>11171?-1:c%28};
+const setJong=(ch,j)=>{const c=ch.charCodeAt(0)-0xAC00;return String.fromCharCode(0xAC00+c-c%28+j)};
+function addM(s){const c=s.charCodeAt(s.length-1)-0xAC00;return c<0||c>11171||c%28?null:s.slice(0,-1)+String.fromCharCode(0xAC00+c+16)}
+function noun(w){
+  for(const j of JOSA)if(w.length>j.length&&w.endsWith(j)&&inv(w.slice(0,-j.length)))return w.slice(0,-j.length);
+  const m=w.match(/^(.+?)(하다|해요|했다|합니다|하기|하는|했어|해서|하고|해|함|한|할|스럽다|스러운|스러움|롭다|로운|로움|답다|다운|되다|됐다|된|적인|적)$/);
+  if(m&&inv(m[1]))return m[1];
+  const c=[],l=w[w.length-1];
+  if(w.length>=2&&w.endsWith('다')){const s=w.slice(0,-1),e=s[s.length-1];if(jong(e)===17)c.push(s.slice(0,-1)+setJong(e,0)+'움');c.push(s+'기',s+'음',addM(s),s+'이',s)} // 무섭다→무서움, 달리다→달리기, 기쁘다→기쁨
+  if(w.length>=2&&w.endsWith('운'))c.push(w.slice(0,-1)+'움');                                   // 무서운→무서움
+  if(jong(l)===4){const s=w.slice(0,-1)+setJong(l,0);c.push(addM(s),s+'기',s+'음',s+'이')}         // 슬픈→슬픔, 큰→크기
+  for(const x of c)if(x&&inv(x))return x;
   return null;
+}
+function splitWord(w){
+  const I=ENG.idx,A=ENG.alias,id=p=>I.has(p)?I.get(p):A[p]&&I.has(A[p])?I.get(A[p]):null,ok=p=>id(p)!=null&&(p.length>1||ONE.has(p));let best=null;
+  /* 짧은 쪽이 길수록, 같으면 한 글자 말이 뒤에 붙는 꼴(피시+방, 노래+방)을 우선 */
+  for(let i=1;i<w.length;i++){const a=w.slice(0,i),b=w.slice(i);if(ok(a)&&ok(b)){const m=Math.min(a.length,b.length)*2+(b.length<a.length?1:0);if(!best||m>best.m)best={m,p:[id(a),id(b)]}}}
+  if(best)return best.p;
+  for(let i=1;i<w.length-1;i++)for(let j=i+1;j<w.length;j++){const a=w.slice(0,i),b=w.slice(i,j),c=w.slice(j);if(ok(a)&&ok(b)&&ok(c))return[id(a),id(b),id(c)]}
+  return null;
+}
+function lsub(a,b){let best=0;for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++){let k=0;while(i+k<a.length&&j+k<b.length&&a[i+k]===b[j+k])k++;if(k>best)best=k}return best}
+function similarSpell(w){
+  const V=ENG.vocab,c=[];
+  for(let i=0;i<ENG.N;i++){if(i>=ENG.PROPER&&i<ENG.base)continue;const x=V[i];if(x.length<2)continue;const L=lsub(w,x);if(L>=2)c.push([i,L/Math.max(w.length,x.length)+(i<REVEAL_MAX?.05:0)])}
+  return c.sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+function resolve(w){
+  const A=ENG.alias,lw=w.toLowerCase();
+  if(A[lw]&&inv(A[lw]))return{j:ENG.idx.get(A[lw]),base:A[lw],via:'→'+A[lw],alias:true};
+  if(inv(w))return{j:ENG.idx.get(w),base:w};
+  const mo=w.match(/^(\d{1,2})월$/),mk=mo&&['','일','이','삼','사','오','유','칠','팔','구','시','십일','십이'][+mo[1]];
+  if(mk&&inv(mk+'월'))return{j:ENG.idx.get(mk+'월'),base:mk+'월',via:'→'+mk+'월'};
+  if(!/[가-힣]/.test(w))return{none:true,via:/[a-z]/i.test(w)?'사전에 없는 영어(추정 불가)':'추정 불가'};
+  const n=noun(w);if(n)return{j:ENG.idx.get(n),base:n,via:'→'+n};
+  if(w.length===3&&SURNAME.has(w[0])&&!inv(w.slice(0,2))&&!/[다운는던요게고]$/.test(w))return{parts:['사람','이름'].filter(inv).map(x=>ENG.idx.get(x)),via:'사람 이름(추정)',damp:.5};
+  const p=splitWord(w);if(p)return{parts:p,via:'합성어 '+p.map(q=>ENG.vocab[q]).join('+')};
+  const g=similarSpell(w);if(g.length)return{parts:g.map(x=>x[0]),ws:g.map(x=>x[1]),via:'비슷한 말 '+g.map(x=>ENG.vocab[x[0]]).join('·')+'(추정)',damp:.75};
+  return{none:true,via:'추정 불가'};
+}
+function vecScore(h,parts,ws){
+  const{X,D}=ENG,o=ENG.idx.get(h)*D,t=table(h),v=new Float32Array(D);let tw=0,ovv=0;
+  parts.forEach((q,k)=>{const wt=ws?ws[k]:1;tw+=wt;ovv+=wt*t.ov[q];for(let d=0;d<D;d++)v[d]+=wt*X[q*D+d]});
+  let dot=0,nv=0,nh=0;for(let d=0;d<D;d++){dot+=v[d]*X[o+d];nv+=v[d]*v[d];nh+=X[o+d]*X[o+d]}
+  const c=dot/Math.sqrt(nv*nh);ovv/=tw;const r=crank(t,c+.06*(ovv-.3));
+  return{s:score(r,c),v:Math.round(c*1000)/10,o:Math.round(ovv*100),rk:r};
 }
 function judge(h,w){
   if(!ENG.idx.has(h))return{s:0,nohw:true};
-  const j=ENG.idx.get(w);
-  if(j==null){
-    const parts=splitWord(w);if(!parts)return relOf(h,w)?withOrtho(withRel({s:0,v:40},h,w),h,w):{nodict:true};
-    const{X,D}=ENG,o=ENG.idx.get(h)*D,t=table(h),v=new Float32Array(D);
-    for(const q of parts)for(let d=0;d<D;d++)v[d]+=X[q*D+d];
-    let dot=0,nv=0,nh=0;for(let d=0;d<D;d++){dot+=v[d]*X[o+d];nv+=v[d]*v[d];nh+=X[o+d]*X[o+d]}
-    const c=dot/Math.sqrt(nv*nh),ovv=parts.reduce((a,q)=>a+t.ov[q],0)/parts.length,r=crank(t,c+.06*(ovv-.3));
-    return withOrtho(withRel({s:score(r,c),v:Math.round(c*1000)/10,o:Math.round(ovv*100),rk:r,cmp:parts.map(q=>ENG.vocab[q]).join('+')},h,w),h,w);
-  }
-  const t=table(h),r=crank(t,t.raw[j]);
-  return withOrtho(withRel({s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r},h,w),h,w);
+  const R=resolve(w);
+  /* 조사·어미만 다른 말(학교에서, 슬픈)은 같은 말로 보고 막는다. 별칭·의성어(냥이, 꿀꿀)는 다른 말이라 동의어 점수 */
+  if(R.base===h)return R.alias?{s:97.5,rel:'별칭·의성어',via:R.via,key:w}:{same:true,via:R.via};
+  let o;
+  if(R.j!=null){const t=table(h),j=R.j,r=crank(t,t.sc[j]);o={s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r}}
+  else if(R.parts&&R.parts.length)o=vecScore(h,R.parts,R.ws);
+  else o={s:3};
+  if(R.damp)o.s=Math.round(o.s*R.damp*100)/100;
+  o=withRel(o,h,R.base||w);
+  if(R.via&&!(o.rel&&R.damp))o.via=R.via;
+  o.key=R.base||w;
+  return withOrtho(o,h,R.base||w);
 }
+/* 정답(히든 워드)으로 쓸 수 있는 말: 일반 명사이면서 외래어가 아닌 것 */
+const canAnswer=w=>{const i=ENG.idx.get(w);return i!=null&&i<ENG.PROPER&&!ENG.noAns.has(w)};
 function aiPick(h,used){
   if(!ENG.idx.has(h))return null;const t=table(h);
     const ok=w=>!(w.includes(h)||h.includes(w)||used.includes(w));let best=null;
@@ -233,8 +301,8 @@ function start(){
   const c=S.cfg;c.pieces=num(c.pieces,0,5,1)|0;c.hintMin=num(c.hintMin,.5,30,15);c.guessMin=num(c.guessMin,.5,15,5);c.maxHints=num(c.maxHints,1,20,10)|0;c.stop=num(c.stop,50,100,95);
   if(aiState==='wait'){msg='AI 단어 사전을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return render()}
   const n=c.n;let bank=[...new Set(String(c.bank).split(/[\s,]+/).map(norm).filter(w=>/^[가-힣]+$/.test(w)))];
-  const all=bank.length;if(aiState==='on')bank=bank.filter(w=>ENG.idx.has(w));
-  if(bank.length<n*5){msg=`쓸 수 있는 단어가 부족해요. ${n}명이면 ${n*5}개 이상 필요해요. (현재 ${bank.length}개${all>bank.length?`, AI 사전에 없는 단어 ${all-bank.length}개 제외`:''})`;return render()}
+  const all=bank.length;if(aiState==='on')bank=bank.filter(canAnswer);
+  if(bank.length<n*5){msg=`쓸 수 있는 단어가 부족해요. ${n}명이면 ${n*5}개 이상 필요해요. (현재 ${bank.length}개${all>bank.length?`, 사전에 없거나 외래어·고유명사라 정답으로 못 쓰는 단어 ${all-bank.length}개 제외`:''})`;return render()}
   let recent=[];try{recent=JSON.parse(localStorage.getItem(KEY+'-recent'))||[]}catch(e){}
   const rs=new Set(recent),fresh1=shuffle(bank.filter(w=>!rs.has(w))),old=shuffle(bank.filter(w=>rs.has(w)));
   const sh=fresh1.concat(old);
@@ -247,10 +315,11 @@ function start(){
 }
 function startPhase(){if(S.phase===1)S.pu={};Object.assign(S,{pc:0,done:false,stopHit:false,deadline:Date.now()+S.cfg.hintMin*60000,left:null,screen:'hint'});msg=''}
 async function submitHint(){
-  const el=$('#hint'),w=norm(el&&el.value);if(!w||busy||S.done)return;
+  const el=$('#hint'),w=String((el&&el.value)||'').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'');if(busy||S.done)return;
+  if(!w){if(el&&el.value.trim()){msg='한글·영어·숫자로 입력해 주세요.';render()}return}
   const h=hw(pres());
-  if(!/^[가-힣]+$/.test(w)){msg='힌트는 한글 명사만 쓸 수 있어요.';return render()}
   if(w===h){msg='규칙 위반 힌트예요. 다른 단어를 입력하세요.';return render()}
+  if(h.length>=2&&w.includes(h)){msg='히든 워드가 들어간 힌트는 쓸 수 없어요. 다른 단어를 입력하세요.';return render()}
   if(S.hints.some(x=>x.w===w)){msg=`'${w}'은(는) 이미 나온 단어예요.`;return render()}
   let o;
   if(aiState==='wait'){msg='AI 단어 사전을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return render()}
@@ -261,7 +330,9 @@ async function submitHint(){
   }else{
     o=judge(h,w);
     if(o.nohw){msg='이 히든 워드는 AI 사전에 없어요. 새 게임으로 다시 시작해 주세요.';return render()}
-    if(o.nodict){msg=`'${w}'은(는) AI 사전(명사 4만 1천 개)에 없고 쪼갤 수도 없는 단어예요. 다른 단어를 입력하세요.`;return render()}
+    if(o.same){msg=`'${w}'은(는) 히든 워드와 같은 말이라 규칙 위반이에요. 다른 단어를 입력하세요.`;return render()}
+    const dup=S.hints.find(x=>x.key&&x.key===o.key);
+    if(dup){msg=`'${w}'은(는) 이미 나온 '${dup.w}'와(과) 같은 말이에요.`;return render()}
   }
   S.hints.push({w,...o,ph:S.phase});S.pc++;msg='';
   if(o.s>=S.cfg.stop){S.stopHit=true;S.done=true;S.left=left();log(`${nm(pres())} ${S.phase}차: 유사도 ${o.s.toFixed(2)}% 힌트로 즉시 종료`)}
@@ -315,15 +386,15 @@ const cover=(title,who,note,btn,act)=>`<div class="cover"><p class="tag">${title
 const RULES=`<details class="rules"><summary>규칙과 배점 보기</summary><ul>
 <li>2라운드로 진행하며, 라운드마다 모든 플레이어가 한 번씩 출제자가 됩니다. 출제 순서는 추첨.</li>
 <li>1라운드 전 딜러룸에서 명사 5개가 든 봉투를 하나 고르고, 그중 1개를 히든 워드로 정합니다. 2라운드는 남은 4개 중 1개.</li>
-<li>출제자는 제한시간(끝나면 바로 종료) 안에 한글 명사 힌트를 최대 10개까지 제시하고, 힌트마다 AI가 히든 워드와의 유사도를 공개합니다.</li>
+<li>출제자는 제한시간(끝나면 바로 종료) 안에 힌트 단어를 최대 10개까지 제시하고, 힌트마다 AI가 히든 워드와의 유사도를 공개합니다.</li>
 <li>유사도 95% 이상 힌트가 나오면 그 즉시 힌트 제시 종료. 10개 안에 95% 이상이 나오지 않으면 AI가 히든 워드와 유사도가 가장 높은 단어를 공개합니다.</li>
 <li>출제자를 뺀 나머지는 답안을 몰래 써서 동시에 공개합니다. 피스 1개로 답안 1개를 추가할 수 있어요(한 히든 워드에 피스는 1개까지).</li>
 <li>누군가 맞히면 정답자 +1점, 그 출제자의 차례는 끝. 아무도 못 맞히면 출제자가 1차 +1, 2차 +2, 3차 +3점을 얻고 다음 차수로(최대 3차).</li>
 <li>2라운드는 모든 승점이 2배. 최종 승점으로 순위를 매깁니다.</li>
 <li><b>AI 유사도</b>는 방송처럼 Word2Vec 계열 단어 벡터로 계산합니다(인터넷·Claude 불필요). 한국어 언어 모델(Kiwi) 벡터 85% + fastText 계열 벡터 15%를 섞었어요.
 <br>방송 예시(히든 워드 '행복') 기준:<br>· 의미적 거리: 뜻이 같거나 비슷한 말 — 기쁨, 행복함, 만족<br>· 문맥적 공생: 함께 자주 쓰이는 말 — 인생, 성공, 결혼
-<br>· 글자 닮음: 음절·자모가 많이 겹치는 단어도 높게 나와요(바다-바닷가 등).<br>· 관계적 구조: 상위어·반의어 같은 관계 — 감정, 사랑, 불행 (사과-과일, 여름-겨울)<br>· 같은 종류끼리(축구-농구, 사과-배)는 세 기준에 없어서 80% 아래로 낮췄어요.
-<br>· 점수는 자주 쓰는 명사 1만 6천 개 중 히든 워드와 얼마나 가까운 순위인지를 %로 바꾼 값이에요. 딱 맞는 힌트는 95% 이상이 꽤 나오고(바다-해변 96, 기차-열차 99, 휴대폰-전화 97), 무관하면 한 자릿수까지 떨어져요. 다의어(배, 사과 등)는 다른 뜻 쪽으로 튈 수 있어요.<br>· 힌트로 쓸 수 있는 단어: 명사 4만 1천 개(열·행·밤 같은 한 글자 명사 포함). 사전에 없는 합성어는 사전 단어로 쪼개서 계산해요(예: 밤바다 → 밤+바다).</li></ul></details>`;
+<br>· 관계적 구조: 상위어·반의어 같은 관계 — 감정, 사랑, 불행 (과일-사과, 여름-겨울)<br>· 글자 닮음: 철자가 거의 같으면(바다-바닥, 바다-바닷가) 높게 나오지만, 글자만으로는 90%를 넘지 않아요.
+<br>· 점수는 자주 쓰는 명사 1만 6천 개 중 히든 워드와 얼마나 가까운 순위인지를 %로 바꾼 값이에요. 딱 맞는 힌트는 95% 이상이 꽤 나오고(바다-해변 96, 기차-열차 99, 휴대폰-전화 97), 무관하면 한 자릿수까지 떨어져요. 다의어는 다른 뜻 쪽으로 튈 수 있어요.<br>· 힌트는 <b>아무 단어나</b> 쓸 수 있어요. 연예인·캐릭터·브랜드·게임 같은 고유명사와 외래어(아이유, 피카츄, 스타벅스, 와이파이), 줄임말·의성어(냥이, 멍멍, bts)도 돼요. 사전에 없는 말은 조사·어미를 떼거나(학교에서→학교, 춥다→추위) 합성어로 쪼개거나(영상통화→영상+통화) 철자가 비슷한 말로 추정해서 계산해요.<br>· 정답(히든 워드)은 외래어·고유명사가 아닌 우리말 명사만 나와요.<br>· 히든 워드가 그대로 들어간 힌트(바다→바다새)나 조사·어미만 붙인 힌트(바다에서)는 규칙 위반이에요.</li></ul></details>`;
 function vSetup(){
   const c=S.cfg;let names='';
   for(let i=0;i<c.n;i++)names+=`<label class="fld"><span>${i+1}번</span><input data-name="${i}" value="${esc(c.names[i])}" placeholder="플레이어 ${i+1}" maxlength="10"></label>`;
@@ -332,7 +403,7 @@ function vSetup(){
   return `<h1>히든 <b>워드</b></h1><p class="sub">내 히든 워드는 숨기고, 상대의 히든 워드는 맞혀라. 데블스 플랜: 데드 어게인 5일차 메인 매치 규칙 그대로, TV 한 대로 진행합니다.</p>
 <div class="setup"><section><h2>인원</h2><div class="row stepper"><button data-act="n-" aria-label="인원 줄이기">−</button><output>${c.n}명</output><button data-act="n+" aria-label="인원 늘리기">+</button></div><div class="names">${names}</div></section>
 <section><h2>규칙 설정</h2><div class="cfgs">${f('pieces','시작 피스 (방송 1개)',1)}${f('hintMin','힌트 제한시간 (분)',1)}${f('guessMin','답안 제한시간 (분)',1)}${f('maxHints','차수당 최대 힌트',1)}${f('stop','즉시 종료 유사도 (%)',1)}</div>
-<details><summary>단어 봉투 목록 (${cnt}개)</summary><textarea data-cfg="bank" rows="6">${esc(c.bank)}</textarea><p class="sub">띄어쓰기로 구분. 고유명사가 아닌 명사로 채우세요. 봉투 하나에 5개씩, 인원수만큼 봉투를 만들고 최근 게임에 나온 단어는 피해서 뽑아요.</p></details></section></div>
+<details><summary>단어 봉투 목록 (${cnt}개)</summary><textarea data-cfg="bank" rows="6">${esc(c.bank)}</textarea><p class="sub">띄어쓰기로 구분. 외래어·고유명사는 정답으로 쓸 수 없어서 넣어도 자동으로 빠져요. 봉투 하나에 5개씩, 인원수만큼 봉투를 만들고 최근 게임에 나온 단어는 피해서 뽑아요.</p></details></section></div>
 <div class="row"><button class="pri big" data-act="start">게임 시작 — 출제 순서 추첨</button></div>${RULES}`;
 }
 const vDraw=()=>`<p class="tag">${S.round}라운드</p><h1>출제 순서 추첨 결과</h1><p class="sub">${S.round===2?'2라운드는 모든 승점이 2배! 히든 워드는 봉투에 남은 4개 중에서 고릅니다.':'다음은 딜러룸입니다. 1번부터 차례로 들어가 봉투와 히든 워드를 고릅니다.'}</p><ol class="order">${S.order.map((p,k)=>`<li style="animation-delay:${k*.35}s"><span>${k+1}</span>${esc(nm(p))}</li>`).join('')}</ol><button class="pri big" data-act="toDealer">딜러룸 입장 시작 (1번부터)</button>`;
@@ -347,13 +418,13 @@ const vReady=()=>`<p class="tag">딜러룸 종료</p><h1>${S.round}라운드 히
 function vHints(detail){
   if(!S.hints.length)return '<p class="empty">아직 힌트가 없어요. 출제자가 첫 힌트를 입력하세요.</p>';
   const last=S.hints.length-1;
-  return `<ol class="hints">${S.hints.map((h,i)=>`<li class="${h.ai?'ai':''} ${h.s>=S.cfg.stop?'stop':''} ${i===last&&!detail?'new':''}"><span class="ph">${h.ai?'AI 공개':h.ph+'차'}</span><span class="hw">${esc(h.w)}</span><span class="bar"><i style="width:${clamp(h.s)}%"></i></span><b class="pct">${Number(h.s).toFixed(2)}%</b>${detail&&(h.rk!=null||h.rel)?`<span class="det">${h.rel?'관계: '+esc(h.rel)+' · ':''}${h.orth?'글자 닮음 · ':''}${h.cmp?'합성어('+esc(h.cmp)+') · ':''}${h.rk!=null?h.rk+'위 · 벡터 유사도 '+h.v+' · 공통 이웃 '+h.o+'%':''}</span>`:''}</li>`).join('')}</ol>`;
+  return `<ol class="hints">${S.hints.map((h,i)=>`<li class="${h.ai?'ai':''} ${h.s>=S.cfg.stop?'stop':''} ${i===last&&!detail?'new':''}"><span class="ph">${h.ai?'AI 공개':h.ph+'차'}</span><span class="hw">${esc(h.w)}</span><span class="bar"><i style="width:${clamp(h.s)}%"></i></span><b class="pct">${Number(h.s).toFixed(2)}%</b>${detail?(d=>d?`<span class="det">${d}</span>`:'')([h.via&&esc(h.via),h.rel&&'관계: '+esc(h.rel),h.orth&&'글자 닮음',h.rk!=null&&h.rk+'위 · 벡터 유사도 '+h.v+' · 공통 이웃 '+h.o+'%'].filter(Boolean).join(' · ')):''}</li>`).join('')}</ol>`;
 }
 function vHint(){
   const p=pres(),m=mult(),n=S.players.length;
   const head=`<p class="tag">${S.round}라운드 · 출제 ${S.turn+1}/${n} · ${S.phase}차 힌트 제시</p><div class="hhead"><div><h1>${esc(nm(p))}<small>의 히든 워드</small></h1><p class="sub">이번 차수에 아무도 못 맞히면 출제자 <b>+${S.phase*m}점</b> · 이번 차수 힌트 ${S.pc}/${S.cfg.maxHints}</p></div><div class="clock"><span id="tm" class="timer">${fmt(left())}</span>${S.done?'':`<button data-act="pause">${S.left!=null?'재개':'일시정지'}</button>`}</div></div>`;
   let ctrl;
-  if(!S.done)ctrl=`<div class="hin"><input id="hint" placeholder="힌트 단어 (한글 명사)" autocomplete="off" maxlength="12" ${busy?'disabled':''}>${aiState==='off'?'<input id="ms" class="ms" type="number" min="0" max="100" step="0.01" placeholder="유사도 %">':''}<button class="pri big" data-act="hint" ${busy?'disabled':''}>${busy?'AI 산출 중…':'힌트 공개'}</button></div><div class="row"><button data-act="endh" ${busy?'disabled':''}>힌트 제시 마치기</button><button data-act="peek">출제자 단어 확인</button></div>`;
+  if(!S.done)ctrl=`<div class="hin"><input id="hint" placeholder="힌트 단어 (아무 단어나)" autocomplete="off" maxlength="20" ${busy?'disabled':''}>${aiState==='off'?'<input id="ms" class="ms" type="number" min="0" max="100" step="0.01" placeholder="유사도 %">':''}<button class="pri big" data-act="hint" ${busy?'disabled':''}>${busy?'AI 산출 중…':'힌트 공개'}</button></div><div class="row"><button data-act="endh" ${busy?'disabled':''}>힌트 제시 마치기</button><button data-act="peek">출제자 단어 확인</button></div>`;
   else ctrl=`<div class="banner">${S.stopHit?`유사도 ${S.cfg.stop}% 이상 힌트 등장 — 힌트 제시 즉시 종료`:busy?'AI가 히든 워드와 가장 유사한 단어를 찾는 중…':aiState==='on'?'힌트 제시 종료 — AI가 히든 워드와 가장 유사한 단어를 공개했습니다':'힌트 제시 종료'}</div><button class="pri big" data-act="toGuess" ${busy?'disabled':''}>답안 작성 시작</button>`;
   return head+vHints(false)+ctrl;
 }
@@ -450,6 +521,8 @@ setInterval(()=>{
 },250);
 render();
 loadEngine();
+/* 테스트용: 콘솔에서 HW.judge('바다','해변') 처럼 점수를 바로 확인 */
+window.HW={ENG,judge,aiPick,table,get ai(){return aiState},get S(){return S}};
 }
 </script>
 </body>
