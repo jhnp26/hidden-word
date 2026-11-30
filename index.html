@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>히든 워드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 어두운 게임동, 방송 같은 긴장감 — TV 거리에서도 읽히는 큰 글자
+   IDEA: 게임동 대형 스크린 + 딜러룸 봉투
+   PICTURE: 유사도 막대가 쌓여 가는 힌트 보드, 봉인된 봉투
+   COLOUR/TYPE: 먹색·뼈색 바탕, 핏빛 크림슨 하나 / Black Han Sans + Noto Sans KR
+   LAYOUT: 왼쪽 무대(진행), 오른쪽 점수판 — 좁으면 아래로 */
+:root{color-scheme:light dark;--bg:light-dark(#f1ece4,#0e0c0c);--panel:light-dark(#fffaf3,#1a1616);--ink:light-dark(#1b1414,#efe7dc);--mute:light-dark(#6d5f58,#a39588);--line:light-dark(#d9cfc3,#352c2a);--red:light-dark(#b3122a,#e0283f);--red2:light-dark(#f6d9dc,#3a1016);--ok:light-dark(#17784a,#3fbf7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:14px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-family:"Black Han Sans";font-size:28px}.logo b,h1 b{color:var(--red);font-weight:400}
+.pill{font-size:14px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+.sp{flex:1}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:24px max(3vw,16px);max-width:1680px;margin:auto}
+.wrap.solo{grid-template-columns:minmax(0,1fr);max-width:1080px}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,40px);min-height:70vh;position:relative;overflow:hidden}
+h1,h2{font-family:"Black Han Sans";font-weight:400;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(34px,4.2vw,52px)}h2{font-size:clamp(24px,2.4vw,32px)}
+h1 small{font-family:"Noto Sans KR";font-size:.42em;font-weight:500;color:var(--mute);margin-left:.3em}
+.sub{color:var(--mute);margin:0 0 12px}
+.tag{display:inline-block;font-size:15px;font-weight:700;color:var(--red);margin:0 0 8px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea{font:inherit;font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.secret{-webkit-text-security:disc}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.big{font-size:20px;min-height:60px;padding:12px 28px}
+.err{color:var(--red);font-weight:700;margin-top:14px}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin:24px 0 8px}
+.setup section{border:1px solid var(--line);border-radius:14px;padding:20px}
+.stepper{margin:0}.stepper output{font-family:"Black Han Sans";font-size:40px;min-width:3em;text-align:center}
+.stepper button{width:56px;font-size:26px;padding:0}
+.names,.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mute)}.fld input{width:100%}
+textarea{width:100%;font-size:16px;line-height:1.6}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rules{margin-top:20px;border-top:1px solid var(--line);padding-top:8px}.rules li{margin:6px 0}
+.cover{display:grid;place-items:center;align-content:center;text-align:center;gap:10px;min-height:56vh;padding:32px;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,var(--red2),transparent 70%)}
+.cover h1{font-size:clamp(40px,5.6vw,64px)}.cover p{margin:0 0 8px;color:var(--mute)}
+.order{list-style:none;padding:0;display:grid;gap:10px;margin:20px 0 24px;max-width:560px}
+.order li{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:700;padding:12px 18px;border:1px solid var(--line);border-radius:12px;opacity:0;animation:pop .5s forwards}
+.order li span{font-family:"Black Han Sans";color:var(--red);font-size:32px;width:1.5em}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:16px}
+.env{display:grid;gap:8px;padding:16px}.env svg{width:100%;height:auto}.env:hover{border-color:var(--red)}
+.e1{fill:light-dark(#efe2cf,#2a2220);stroke:var(--line);stroke-width:2}.e2{fill:none;stroke:light-dark(#c9b79f,#55463f);stroke-width:2}.e3{fill:var(--red)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:20px 0}
+.word{font-family:"Black Han Sans";font-weight:400;font-size:30px;min-height:96px}
+.word.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.hhead{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}
+.clock{display:flex;gap:10px;align-items:center}
+.timer{font-family:"Black Han Sans";font-size:clamp(44px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.warn{color:var(--red)}
+.hints{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.hints li{display:grid;grid-template-columns:3.2em minmax(0,8em) minmax(0,1fr) 6.4em;gap:14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--bg);font-size:clamp(20px,2vw,28px)}
+.ph{font-size:14px;color:var(--mute);font-weight:700}
+.hw{font-weight:900;overflow-wrap:anywhere}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:inherit}
+.pct{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hints li.stop .bar i,.hints li.ai .bar i{background:var(--red)}
+.hints li.stop{outline:2px solid var(--red)}.hints li.ai .ph{color:var(--red)}
+.hints li.new{animation:pop .5s}
+.det{grid-column:2/-1;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.hints li{grid-template-columns:2.6em minmax(0,1fr) 5.6em}.bar{grid-column:1/-1;order:9}.det{grid-column:1/-1}}
+.hin{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 4px}.hin input{flex:1 1 240px;font-size:26px;min-height:60px}.hin .ms{flex:0 1 150px}
+.banner{padding:14px 18px;border-radius:12px;background:var(--red2);font-weight:700;margin:16px 0}
+.empty{color:var(--mute);padding:20px 0}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.ans{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:12px;align-content:start}
+.who{font-size:15px;color:var(--mute);font-weight:700}
+.aw{font-size:26px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aw em{font-style:normal;font-size:14px;color:var(--mute)}
+.aw.ok{background:var(--ok);border-color:var(--ok);color:#fff}.aw.ok em{color:#fff}
+.reveal{display:grid;place-items:center;gap:6px;padding:28px;border-radius:16px;background:var(--red);color:#fff;margin:10px 0 14px}
+.reveal span{font-size:16px;font-weight:700;opacity:.85}.reveal strong{font-family:"Black Han Sans";font-weight:400;font-size:clamp(48px,7vw,88px);line-height:1}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:start;position:sticky;top:16px}
+@media(max-width:960px){.board{position:static}}
+.board ol,.fin{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.board li,.fin li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 2.4em;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.board li.now{outline:2px solid var(--red)}
+.rk{font-family:"Black Han Sans";color:var(--mute)}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{display:block;font-size:13px;color:var(--red)}
+.pc{font-size:13px;color:var(--mute);white-space:nowrap}
+.sc{font-family:"Black Han Sans";font-weight:400;font-size:28px;text-align:right}
+.board h2{font-size:24px}.board h3{font-size:15px;margin:14px 0 6px}
+.pts ul,.log ul{list-style:none;padding:0;margin:0;font-size:15px}
+.pts li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.log li{padding:3px 0;color:var(--mute)}
+.fin{max-width:640px;margin:20px 0}.fin li{font-size:22px;grid-template-columns:3em minmax(0,1fr) auto 2.4em}
+.tagc{font-size:15px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.live .tagc{color:var(--ok)}.jail .tagc{color:var(--mute)}.out .tagc{color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}.chk input{min-height:auto;width:20px;height:20px}
+.ov{position:absolute;inset:0;background:var(--panel);z-index:5;padding:clamp(20px,3vw,40px);display:grid}
+.x{position:absolute;top:16px;right:16px}
+.gtime{font-size:16px;color:var(--mute);margin:0 0 6px}.timer-s{font-family:"Black Han Sans";font-size:22px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.order li{animation:none;opacity:1}.hints li.new{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px">불러오는 중…</p></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BANK='사과 바나나 딸기 포도 수박 참외 복숭아 배추 당근 감자 고구마 양파 마늘 오이 호박 토마토 옥수수 버섯 콩나물 시금치 고추 보리 밀가루 라면 국수 김치 된장 간장 소금 설탕 우유 치즈 버터 계란 햄버거 피자 치킨 김밥 비빔밥 냉면 만두 떡볶이 짜장면 초밥 커피 녹차 주스 콜라 맥주 소주 와인 사탕 초콜릿 과자 아이스크림 케이크 쿠키 팝콘 도시락 반찬 수프 샐러드 고양이 강아지 토끼 호랑이 사자 코끼리 기린 원숭이 여우 늑대 사슴 돼지 염소 오리 거위 독수리 참새 비둘기 까치 앵무새 펭귄 부엉이 상어 고래 돌고래 문어 오징어 새우 조개 거북이 개구리 악어 공룡 나비 개미 모기 거미 매미 잠자리 지렁이 달팽이 다람쥐 낙타 박쥐 햄스터 금붕어 해파리 불가사리 나무 장미 해바라기 벚꽃 튤립 국화 민들레 소나무 대나무 잔디 이끼 선인장 단풍 낙엽 열매 씨앗 뿌리 줄기 하늘 구름 태양 무지개 바람 천둥 번개 안개 이슬 서리 태풍 홍수 가뭄 지진 화산 바다 파도 호수 폭포 언덕 계곡 동굴 사막 해변 들판 빙하 우주 행성 지구 은하 혜성 노을 새벽 아침 저녁 여름 가을 겨울 계절 날씨 아파트 부엌 화장실 거실 침대 의자 책상 소파 옷장 냉장고 세탁기 전자레인지 텔레비전 컴퓨터 노트북 휴대폰 시계 거울 창문 열쇠 자물쇠 커튼 이불 베개 담요 수건 비누 칫솔 치약 샴푸 빗자루 쓰레기통 우산 가방 지갑 안경 모자 장갑 목도리 양말 신발 운동화 구두 치마 바지 셔츠 넥타이 단추 지퍼 반지 목걸이 귀걸이 화장품 향수 가위 망치 드라이버 바늘 테이프 연필 볼펜 지우개 공책 필통 크레파스 물감 종이 봉투 편지 우표 택배 상자 풍선 촛불 성냥 라이터 전구 손전등 배터리 콘센트 전선 리모컨 카메라 사진 앨범 액자 달력 인형 장난감 퍼즐 주사위 카드 체스 바둑 줄넘기 팽이 그네 미끄럼틀 시소 학교 교실 칠판 교과서 숙제 시험 성적 졸업 입학 학생 친구 방학 소풍 운동회 급식 도서관 박물관 미술관 병원 약국 은행 우체국 경찰서 소방서 시장 마트 백화점 편의점 식당 카페 빵집 서점 미용실 세탁소 호텔 공항 항구 기차역 정류장 터미널 공원 놀이터 동물원 수족관 영화관 극장 경기장 수영장 체육관 교회 성당 궁궐 다리 터널 고속도로 신호등 횡단보도 주차장 공장 발전소 농장 목장 과수원 감옥 법원 시청 자동차 버스 택시 기차 지하철 비행기 헬리콥터 요트 잠수함 자전거 오토바이 트럭 구급차 소방차 경찰차 로켓 우주선 엘리베이터 에스컬레이터 썰매 스케이트 스키 의사 간호사 경찰 소방관 군인 요리사 가수 배우 화가 작가 기자 판사 변호사 농부 어부 광부 목수 미용사 운전사 비행사 우주인 과학자 발명가 탐정 마술사 광대 왕비 공주 왕자 해적 마녀 유령 천사 악마 요정 거인 난쟁이 로봇 외계인 좀비 도둑 스파이 영웅 괴물 축구 야구 농구 배구 탁구 테니스 골프 수영 마라톤 태권도 씨름 권투 볼링 당구 낚시 등산 캠핑 여행 산책 요가 줄다리기 달리기 음악 노래 피아노 기타 바이올린 드럼 트럼펫 플루트 하모니카 오케스트라 합창 콘서트 발레 영화 드라마 만화 게임 소설 동화 그림 조각 연극 뮤지컬 서커스 마술 축제 생일 결혼 크리스마스 설날 추석 장례식 선물 파티 사랑 우정 행복 슬픔 분노 기쁨 두려움 외로움 질투 용기 희망 기억 추억 비밀 약속 거짓말 진실 자유 평화 전쟁 운명 행운 실수 성공 실패 시간 미래 과거 소문 비명 웃음 눈물 한숨 상상 고민 걱정 후회 칭찬 대화 질문 대답 퀴즈 전기 자석 얼음 증기 소리 그림자 온도 무게 속도 높이 크기 모양 색깔 냄새 소음 에너지 원자력 태양광 나침반 망원경 현미경 사다리 밧줄 그물 깃발 왕관 보석 다이아몬드 동전 지폐 월급 세금 보험 계약서 영수증 신문 잡지 광고 뉴스 방송 라디오 전화 문자 이메일 인터넷 머리 얼굴 눈썹 어깨 손가락 무릎 배꼽 심장 머리카락 수염 주름 감기 기침 붕대 마스크 휠체어 목발 가족 아빠 엄마 할머니 할아버지 누나 동생 아기 쌍둥이 손님 주인 직원 회사 회의 출근 퇴근 휴가 월요일 주말 기념일';
+const ENV='<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="2" y="2" width="116" height="76" rx="6" class="e1"/><path d="M2 8 L60 46 L118 8" class="e2"/><circle cx="60" cy="46" r="9" class="e3"/></svg>';
+const KEY='hiddenword-v1';
+const fresh=()=>({screen:'setup',cfg:{bankVer:4,n:5,names:['','','','','','','',''],pieces:1,hintMin:15,guessMin:5,maxHints:10,stop:95,bank:BANK},players:[],envs:[],round:1,order:[],turn:0,phase:1,hints:[],pc:0,done:false,stopHit:false,deadline:0,left:null,dealer:0,cover:true,sel:null,guesses:[],gi:0,gdeadline:0,opened:false,extra:false,endReason:'',log:[],cache:{},peek:0});
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+let S=Object.assign(fresh(),load()||{});if(S.cfg.bankVer!==4){S.cfg.bank=BANK;S.cfg.bankVer=4}
+let AI=null,aiState='wait',busy=false,msg='',armReset=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const go=()=>{save();render()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=i=>S.players[i],nm=i=>S.players[i].name,pres=()=>S.order[S.turn];
+const hw=i=>P(i).hw[S.round-1],mult=()=>S.round===2?2:1;
+const left=()=>S.left!=null?S.left:S.deadline-Date.now();
+const fmt=ms=>{ms=Math.max(0,ms);const t=Math.ceil(ms/1000);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const norm=w=>String(w||'').replace(/\s+/g,'');
+const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
+const num=(v,a,b,d)=>{v=parseFloat(v);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
+const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
+
+/* ── 오프라인 AI 유사도 (Word2Vec 계열 단어 벡터, 인터넷·Claude 불필요) ──
+   방송 AI처럼 단어 벡터 하나가 세 기준을 함께 담는다:
+   의미적 거리·문맥적 공생 → 벡터 코사인(같은 문맥에 쓰이는 단어일수록 가깝고, 반의어도 가까움)
+   관계적 구조 → 두 단어의 '가장 가까운 이웃 30개'가 얼마나 겹치는가
+   점수 = 전체 사전(명사 3만 6천 개) 안에서 히든 워드와 가까운 순위를 %로 바꾼 값 */
+const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,cache:new Map()};
+async function loadEngine(){
+  try{
+    const get=(u,k)=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
+    const bin=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+    const [t,v,b,rl]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({}))]);
+    ENG.rel=rl||{};
+    ENG.vocab=t.split('\n');ENG.N=ENG.vocab.length;ENG.idx=new Map(ENG.vocab.map((w,i)=>[w,i]));
+    ENG.X=new Int8Array(v);ENG.nb=new Uint16Array(b);ENG.D=ENG.X.length/ENG.N;
+    aiState=ENG.D===128&&ENG.nb.length===ENG.N*ENG.K?'on':'off';
+  }catch(e){aiState='off'}
+  const keep=$('#hint')?$('#hint').value:null;render();if(keep!=null&&$('#hint'))$('#hint').value=keep;
+}
+function table(h){
+  if(ENG.cache.has(h))return ENG.cache.get(h);
+  const{N,D,X,nb,K,vocab}=ENG,hi=ENG.idx.get(h),o=hi*D;
+  const cos=new Float32Array(N),ov=new Float32Array(N),sc=new Float32Array(N),raw=new Float32Array(N),inb=new Uint8Array(N);
+  for(let k=0;k<K;k++)inb[nb[hi*K+k]]=1;
+  for(let j=0;j<N;j++){
+    let s=0;const b=j*D;for(let d=0;d<D;d++)s+=X[b+d]*X[o+d];
+    let n=0;for(let k=0;k<K;k++)n+=inb[nb[j*K+k]];
+    const c=s/16129,v=Math.min(1,n/K+(inb[j]?.3:0)),w=vocab[j];
+    cos[j]=c;ov[j]=v;sc[j]=c+.06*(v-.3);raw[j]=(j===hi||w.includes(h)||h.includes(w))?-9:sc[j];
+  }
+  const order=Array.from({length:REVEAL_MAX},(_,i)=>i).sort((a,b)=>raw[b]-raw[a]);
+  const top=Float32Array.from(order,j=>raw[j]);
+  const t={cos,ov,raw,order,top};ENG.cache.set(h,t);return t;
+}
+/* 눈금: 자주 쓰는 명사 1만 6천 개 중 히든 워드와 가까운 순위 → %
+   (방송처럼 좋은 힌트는 95% 이상이 자주 나오고, 무관한 단어는 한 자릿수까지 떨어짐) */
+const REVEAL_MAX=15509;
+const PTS=[[1,99.5],[5,98],[20,95],[60,91],[200,85],[700,70],[2500,45],[8000,15],[15509,1]];
+function toPct(r){
+  const L=Math.log10(r);
+  for(let i=1;i<PTS.length;i++){const[r0,y0]=PTS[i-1],[r1,y1]=PTS[i];if(r<=r1)return Math.round((y0+(y1-y0)*(L-Math.log10(r0))/(Math.log10(r1)-Math.log10(r0)))*100)/100}
+  return .5;
+}
+/* 절대 유사도 안전장치: 순위만 높고 실제로는 거리가 먼 단어가 95%를 넘지 않게 */
+const ABS=[[-.2,0],[0,15],[.1,35],[.2,60],[.3,80],[.4,92],[.45,95.5],[.5,97],[.6,99],[.7,99.5]];
+function absPct(c){if(c<=ABS[0][0])return 0;for(let i=1;i<ABS.length;i++){const[x0,y0]=ABS[i-1],[x1,y1]=ABS[i];if(c<=x1)return y0+(y1-y0)*(c-x0)/(x1-x0)}return 99.5}
+const score=(r,c)=>Math.round(Math.min(toPct(r),absPct(c))*100)/100;
+function crank(t,x){let lo=0,hi=t.top.length;while(lo<hi){const m=(lo+hi)>>1;if(t.top[m]>x)lo=m+1;else hi=m}return lo+1}
+/* 관계적 구조 보정: 동의어·상위어/하위어·반의어는 방송처럼 95% 이상, 한 단계 위 범주는 90% 안팎 */
+const REL_NAME={s:'동의어',h:'상위어·하위어',a:'반의어',g:'넓은 범주',c:'같은 종류(낮춤)'};
+const KINDS=new Set('과일 채소 곡식 음식 음료 술 간식 양념 동물 새 곤충 물고기 해산물 파충류 양서류 벌레 꽃 나무 가구 가전제품 전자제품 옷 신발 장신구 잡화 생활용품 도구 문구 장난감 놀이기구 교통수단 직업 왕족 상상의존재 운동 취미 악기 보석 색깔 요일 천체 계절 방 화장품 조명 전기용품 실험도구 건물 가게 장소 지형 날씨 자연재해 병 의료용품 가족 신체'.split(' '));
+function relOf(h,w){const r=ENG.rel&&ENG.rel[h];if(!r)return null;for(const k of['s','h','a','g'])if(r[k]&&r[k].includes(w))return k;const q=ENG.rel[w];if(q&&q.h){const A=(r.h||[]).concat(r.g||[]),B=q.h.concat(q.g||[]);if((r.h||[]).some(x=>KINDS.has(x)&&B.includes(x))||q.h.some(x=>KINDS.has(x)&&A.includes(x)))return'c'}return null}
+function relFloor(k,c){const x=Math.max(0,Math.min(1,c));return k==='s'?Math.min(99.4,97+2*x):k==='h'||k==='a'?Math.min(98.9,95.3+3*x):k==='g'?Math.min(94.5,88+6*x):0}
+function withRel(o,h,w){const k=relOf(h,w);if(!k)return o;if(k==='c'){o.rel=REL_NAME.c;o.cap=Math.round((70+10*Math.max(0,Math.min(1,(o.v||40)/100)))*100)/100;return o}const f=Math.round(relFloor(k,(o.v||40)/100)*100)/100;if(f>o.s){o.s=f}o.rel=REL_NAME[k];return o}
+/* 글자 닮음: 음절·자모가 많이 겹치면 높게 (바다-바닷가, 사과-사관 등) */
+function jamo(w){const t=[];for(const ch of w){const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171){t.push(ch);continue}t.push('c'+((c/588)|0),'v'+(((c%588)/28)|0));if(c%28)t.push('j'+(c%28))}return t}
+function dice(a,b){if(!a.length||!b.length)return 0;const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);let n=0;for(const x of b){const k=m.get(x);if(k){n++;m.set(x,k-1)}}return 2*n/(a.length+b.length)}
+const bi=t=>t.slice(1).map((x,i)=>t[i]+x);
+function lcs(a,b){const d=Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let p=0;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=a[i-1]===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t}}return d[b.length]}
+const lr=(a,b)=>2*lcs(a,b)/(a.length+b.length);
+function ortho(h,w){return .6*lr([...h],[...w])+.4*lr(jamo(h),jamo(w))}
+const ORT=[[.25,0],[.3,75],[.4,86],[.5,92],[.6,95.5],[.75,97.5],[1,99]];
+function orthoPct(o){if(o<ORT[0][0])return 0;for(let i=1;i<ORT.length;i++){const[x0,y0]=ORT[i-1],[x1,y1]=ORT[i];if(o<=x1)return y0+(y1-y0)*(o-x0)/(x1-x0)}return 99}
+function withOrtho(o,h,w){const f=Math.round(orthoPct(ortho(h,w))*100)/100;if(f>o.s){o.s=f;o.orth=true}if(o.cap!=null&&o.s>o.cap){o.s=o.cap;o.orth=false}return o}
+function splitWord(w){
+  const I=ENG.idx;let best=null;
+  for(let i=1;i<w.length;i++){const a=w.slice(0,i),b=w.slice(i);if(I.has(a)&&I.has(b)){const m=Math.min(a.length,b.length);if(!best||m>best.m)best={m,p:[I.get(a),I.get(b)]}}}
+  if(best)return best.p;
+  for(let i=1;i<w.length-1;i++)for(let j=i+1;j<w.length;j++){const a=w.slice(0,i),b=w.slice(i,j),c=w.slice(j);if(I.has(a)&&I.has(b)&&I.has(c))return[I.get(a),I.get(b),I.get(c)]}
+  return null;
+}
+function judge(h,w){
+  if(!ENG.idx.has(h))return{s:0,nohw:true};
+  const j=ENG.idx.get(w);
+  if(j==null){
+    const parts=splitWord(w);if(!parts)return relOf(h,w)?withOrtho(withRel({s:0,v:40},h,w),h,w):{nodict:true};
+    const{X,D}=ENG,o=ENG.idx.get(h)*D,t=table(h),v=new Float32Array(D);
+    for(const q of parts)for(let d=0;d<D;d++)v[d]+=X[q*D+d];
+    let dot=0,nv=0,nh=0;for(let d=0;d<D;d++){dot+=v[d]*X[o+d];nv+=v[d]*v[d];nh+=X[o+d]*X[o+d]}
+    const c=dot/Math.sqrt(nv*nh),ovv=parts.reduce((a,q)=>a+t.ov[q],0)/parts.length,r=crank(t,c+.06*(ovv-.3));
+    return withOrtho(withRel({s:score(r,c),v:Math.round(c*1000)/10,o:Math.round(ovv*100),rk:r,cmp:parts.map(q=>ENG.vocab[q]).join('+')},h,w),h,w);
+  }
+  const t=table(h),r=crank(t,t.raw[j]);
+  return withOrtho(withRel({s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r},h,w),h,w);
+}
+function aiPick(h,used){
+  if(!ENG.idx.has(h))return null;const t=table(h);
+    const ok=w=>!(w.includes(h)||h.includes(w)||used.includes(w));let best=null;
+  let n=0;for(const j of t.order){const w=ENG.vocab[j];if(!ok(w))continue;const o=judge(h,w);if(!best||o.s>best.s)best={w,...o};if(++n>=60)break}
+  const r=ENG.rel&&ENG.rel[h];
+  if(r)for(const k of['s','h','a'])for(const w of(r[k]||[]))if(ENG.idx.has(w)&&ok(w)){const o=judge(h,w);if(!o.nodict&&(!best||o.s>best.s))best={w,...o}}
+  return best;
+}
+
+/* ── 진행 ── */
+function start(){
+  const c=S.cfg;c.pieces=num(c.pieces,0,5,1)|0;c.hintMin=num(c.hintMin,.5,30,15);c.guessMin=num(c.guessMin,.5,15,5);c.maxHints=num(c.maxHints,1,20,10)|0;c.stop=num(c.stop,50,100,95);
+  if(aiState==='wait'){msg='AI 단어 사전을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return render()}
+  const n=c.n;let bank=[...new Set(String(c.bank).split(/[\s,]+/).map(norm).filter(w=>/^[가-힣]+$/.test(w)))];
+  const all=bank.length;if(aiState==='on')bank=bank.filter(w=>ENG.idx.has(w));
+  if(bank.length<n*5){msg=`쓸 수 있는 단어가 부족해요. ${n}명이면 ${n*5}개 이상 필요해요. (현재 ${bank.length}개${all>bank.length?`, AI 사전에 없는 단어 ${all-bank.length}개 제외`:''})`;return render()}
+  let recent=[];try{recent=JSON.parse(localStorage.getItem(KEY+'-recent'))||[]}catch(e){}
+  const rs=new Set(recent),fresh1=shuffle(bank.filter(w=>!rs.has(w))),old=shuffle(bank.filter(w=>rs.has(w)));
+  const sh=fresh1.concat(old);
+  recent=recent.concat(sh.slice(0,n*5)).slice(-Math.max(0,bank.length-n*5));
+  try{localStorage.setItem(KEY+'-recent',JSON.stringify(recent))}catch(e){}
+  S.envs=Array.from({length:n},(_,i)=>({words:sh.slice(i*5,i*5+5),taken:null}));
+  S.players=Array.from({length:n},(_,i)=>({name:(c.names[i]||'').trim()||`플레이어 ${i+1}`,score:0,pieces:c.pieces,env:null,hw:[null,null],used:[]}));
+  Object.assign(S,{round:1,order:shuffle(S.players.map((_,i)=>i)),turn:0,phase:1,hints:[],log:[],guesses:[],peek:0,screen:'draw'});
+  msg='';log('게임 시작 · 1라운드 출제 순서 추첨');go();
+}
+function startPhase(){if(S.phase===1)S.pu={};Object.assign(S,{pc:0,done:false,stopHit:false,deadline:Date.now()+S.cfg.hintMin*60000,left:null,screen:'hint'});msg=''}
+async function submitHint(){
+  const el=$('#hint'),w=norm(el&&el.value);if(!w||busy||S.done)return;
+  const h=hw(pres());
+  if(!/^[가-힣]+$/.test(w)){msg='힌트는 한글 명사만 쓸 수 있어요.';return render()}
+  if(w===h){msg='규칙 위반 힌트예요. 다른 단어를 입력하세요.';return render()}
+  if(S.hints.some(x=>x.w===w)){msg=`'${w}'은(는) 이미 나온 단어예요.`;return render()}
+  let o;
+  if(aiState==='wait'){msg='AI 단어 사전을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.';return render()}
+  if(aiState==='off'){
+    const s=parseFloat(($('#ms')||{}).value);
+    if(isNaN(s)){msg='AI 사전을 불러오지 못해 유사도를 직접 입력해야 해요.';return render()}
+    o={s:clamp(s)};
+  }else{
+    o=judge(h,w);
+    if(o.nohw){msg='이 히든 워드는 AI 사전에 없어요. 새 게임으로 다시 시작해 주세요.';return render()}
+    if(o.nodict){msg=`'${w}'은(는) AI 사전(명사 4만 1천 개)에 없고 쪼갤 수도 없는 단어예요. 다른 단어를 입력하세요.`;return render()}
+  }
+  S.hints.push({w,...o,ph:S.phase});S.pc++;msg='';
+  if(o.s>=S.cfg.stop){S.stopHit=true;S.done=true;S.left=left();log(`${nm(pres())} ${S.phase}차: 유사도 ${o.s.toFixed(2)}% 힌트로 즉시 종료`)}
+  else if(S.pc>=S.cfg.maxHints)return endHints();
+  go();
+}
+async function endHints(){
+  if(S.done||busy)return;S.done=true;S.left=left();
+  if(!S.stopHit&&aiState==='on'){const r=aiPick(hw(pres()),S.hints.map(x=>x.w));if(r)S.hints.push({...r,ph:S.phase,ai:true})}
+  go();
+}
+function startGuess(){
+  const p=pres();
+  S.guesses=S.players.map((_,i)=>i).filter(i=>i!==p).map(i=>({p:i,w:[],ok:[]}));
+  Object.assign(S,{gi:0,cover:true,extra:false,opened:false,gdeadline:Date.now()+S.cfg.guessMin*60000,screen:'guess'});msg='';go();
+}
+function submitGuess(){
+  const g=S.guesses[S.gi];if(!g||S.cover)return;
+  const a=norm($('#g1')&&$('#g1').value),b=$('#g2')?norm($('#g2').value):'';
+  g.w=[a||'(미제출)'];
+  if(b&&P(g.p).pieces>0&&!(S.pu||{})[g.p]){g.w.push(b);P(g.p).pieces--;(S.pu=S.pu||{})[g.p]=1;log(`${nm(g.p)} 피스 1개 사용 (추가 답안)`)}
+  S.gi++;S.cover=true;S.extra=false;
+  if(S.gi>=S.guesses.length)S.screen='open';
+  go();
+}
+function guessTimeUp(){
+  const g=S.guesses[S.gi],typed=!S.cover&&$('#g1')?norm($('#g1').value):'',typed2=!S.cover&&$('#g2')?norm($('#g2').value):'';
+  for(let i=S.gi;i<S.guesses.length;i++){const x=S.guesses[i];x.w=['(미제출)'];if(i===S.gi&&typed)x.w=[typed];if(i===S.gi&&typed2&&P(x.p).pieces>0&&!(S.pu||{})[x.p]){x.w.push(typed2);P(x.p).pieces--;(S.pu=S.pu||{})[x.p]=1}}
+  log('답안 시간 종료');S.gi=S.guesses.length;S.cover=true;S.extra=false;S.screen='open';openAll();
+}
+function openAll(){const h=hw(pres());S.guesses.forEach(g=>g.ok=g.w.map(w=>norm(w)===h));S.opened=true;go()}
+function confirmResult(){
+  const m=mult(),p=pres(),win=S.guesses.filter(g=>g.ok.some(Boolean));
+  win.forEach(g=>{P(g.p).score+=m;log(`${nm(g.p)} 정답! +${m}점`)});
+  if(win.length){S.endReason='guessed';S.screen='turnEnd'}
+  else{const pts=S.phase*m;P(p).score+=pts;log(`${nm(p)} ${S.phase}차 생존 +${pts}점`);
+    if(S.phase<3){S.phase++;startPhase()}else{S.endReason='survived';S.screen='turnEnd'}}
+  go();
+}
+function nextTurn(){
+  S.turn++;
+  if(S.turn<S.players.length){S.hints=[];S.phase=1;startPhase();return go()}
+  if(S.round===1){S.round=2;S.order=shuffle(S.players.map((_,i)=>i));S.turn=0;S.screen='draw';log('2라운드 시작 · 출제 순서 재추첨 · 승점 2배')}
+  else{S.screen='final';log('게임 종료')}
+  go();
+}
+const ranked=()=>{const a=S.players.map((p,i)=>({p,i})).sort((x,y)=>y.p.score-x.p.score);a.forEach(r=>r.r=1+a.filter(o=>o.p.score>r.p.score).length);return a};
+
+/* ── 화면 ── */
+const cover=(title,who,note,btn,act)=>`<div class="cover"><p class="tag">${title}</p><h1>${who}</h1><p>${note}</p><button class="pri big" data-act="${act}">${btn}</button></div>`;
+const RULES=`<details class="rules"><summary>규칙과 배점 보기</summary><ul>
+<li>2라운드로 진행하며, 라운드마다 모든 플레이어가 한 번씩 출제자가 됩니다. 출제 순서는 추첨.</li>
+<li>1라운드 전 딜러룸에서 명사 5개가 든 봉투를 하나 고르고, 그중 1개를 히든 워드로 정합니다. 2라운드는 남은 4개 중 1개.</li>
+<li>출제자는 제한시간(끝나면 바로 종료) 안에 한글 명사 힌트를 최대 10개까지 제시하고, 힌트마다 AI가 히든 워드와의 유사도를 공개합니다.</li>
+<li>유사도 95% 이상 힌트가 나오면 그 즉시 힌트 제시 종료. 10개 안에 95% 이상이 나오지 않으면 AI가 히든 워드와 유사도가 가장 높은 단어를 공개합니다.</li>
+<li>출제자를 뺀 나머지는 답안을 몰래 써서 동시에 공개합니다. 피스 1개로 답안 1개를 추가할 수 있어요(한 히든 워드에 피스는 1개까지).</li>
+<li>누군가 맞히면 정답자 +1점, 그 출제자의 차례는 끝. 아무도 못 맞히면 출제자가 1차 +1, 2차 +2, 3차 +3점을 얻고 다음 차수로(최대 3차).</li>
+<li>2라운드는 모든 승점이 2배. 최종 승점으로 순위를 매깁니다.</li>
+<li><b>AI 유사도</b>는 방송처럼 Word2Vec 계열 단어 벡터로 계산합니다(인터넷·Claude 불필요). 한국어 언어 모델(Kiwi) 벡터 85% + fastText 계열 벡터 15%를 섞었어요.
+<br>방송 예시(히든 워드 '행복') 기준:<br>· 의미적 거리: 뜻이 같거나 비슷한 말 — 기쁨, 행복함, 만족<br>· 문맥적 공생: 함께 자주 쓰이는 말 — 인생, 성공, 결혼
+<br>· 글자 닮음: 음절·자모가 많이 겹치는 단어도 높게 나와요(바다-바닷가 등).<br>· 관계적 구조: 상위어·반의어 같은 관계 — 감정, 사랑, 불행 (사과-과일, 여름-겨울)<br>· 같은 종류끼리(축구-농구, 사과-배)는 세 기준에 없어서 80% 아래로 낮췄어요.
+<br>· 점수는 자주 쓰는 명사 1만 6천 개 중 히든 워드와 얼마나 가까운 순위인지를 %로 바꾼 값이에요. 딱 맞는 힌트는 95% 이상이 꽤 나오고(바다-해변 96, 기차-열차 99, 휴대폰-전화 97), 무관하면 한 자릿수까지 떨어져요. 다의어(배, 사과 등)는 다른 뜻 쪽으로 튈 수 있어요.<br>· 힌트로 쓸 수 있는 단어: 명사 4만 1천 개(열·행·밤 같은 한 글자 명사 포함). 사전에 없는 합성어는 사전 단어로 쪼개서 계산해요(예: 밤바다 → 밤+바다).</li></ul></details>`;
+function vSetup(){
+  const c=S.cfg;let names='';
+  for(let i=0;i<c.n;i++)names+=`<label class="fld"><span>${i+1}번</span><input data-name="${i}" value="${esc(c.names[i])}" placeholder="플레이어 ${i+1}" maxlength="10"></label>`;
+  const f=(k,l,step)=>`<label class="fld"><span>${l}</span><input type="number" step="${step}" data-cfg="${k}" value="${esc(c[k])}"></label>`;
+  const cnt=String(c.bank).split(/[\s,]+/).filter(Boolean).length;
+  return `<h1>히든 <b>워드</b></h1><p class="sub">내 히든 워드는 숨기고, 상대의 히든 워드는 맞혀라. 데블스 플랜: 데드 어게인 5일차 메인 매치 규칙 그대로, TV 한 대로 진행합니다.</p>
+<div class="setup"><section><h2>인원</h2><div class="row stepper"><button data-act="n-" aria-label="인원 줄이기">−</button><output>${c.n}명</output><button data-act="n+" aria-label="인원 늘리기">+</button></div><div class="names">${names}</div></section>
+<section><h2>규칙 설정</h2><div class="cfgs">${f('pieces','시작 피스 (방송 1개)',1)}${f('hintMin','힌트 제한시간 (분)',1)}${f('guessMin','답안 제한시간 (분)',1)}${f('maxHints','차수당 최대 힌트',1)}${f('stop','즉시 종료 유사도 (%)',1)}</div>
+<details><summary>단어 봉투 목록 (${cnt}개)</summary><textarea data-cfg="bank" rows="6">${esc(c.bank)}</textarea><p class="sub">띄어쓰기로 구분. 고유명사가 아닌 명사로 채우세요. 봉투 하나에 5개씩, 인원수만큼 봉투를 만들고 최근 게임에 나온 단어는 피해서 뽑아요.</p></details></section></div>
+<div class="row"><button class="pri big" data-act="start">게임 시작 — 출제 순서 추첨</button></div>${RULES}`;
+}
+const vDraw=()=>`<p class="tag">${S.round}라운드</p><h1>출제 순서 추첨 결과</h1><p class="sub">${S.round===2?'2라운드는 모든 승점이 2배! 히든 워드는 봉투에 남은 4개 중에서 고릅니다.':'다음은 딜러룸입니다. 1번부터 차례로 들어가 봉투와 히든 워드를 고릅니다.'}</p><ol class="order">${S.order.map((p,k)=>`<li style="animation-delay:${k*.35}s"><span>${k+1}</span>${esc(nm(p))}</li>`).join('')}</ol><button class="pri big" data-act="toDealer">딜러룸 입장 시작 (1번부터)</button>`;
+function vDealer(){
+  const p=P(S.dealer),who=`${S.dealer+1}번 · ${esc(p.name)}`;
+  if(S.cover)return cover('딜러룸',who,'나머지 플레이어는 화면에서 눈을 돌려 주세요.','입장','dIn');
+  if(!p.env)return `<p class="tag">딜러룸 · ${who}</p><h2>봉투를 하나 고르세요</h2><p class="sub">봉투마다 명사 5개가 들어 있어요. 이 봉투 단어로 1·2라운드 히든 워드를 정합니다.</p><div class="envs">${S.envs.map((e,i)=>e.taken==null?`<button class="env" data-act="env" data-i="${i}">${ENV}<span>봉투 ${String.fromCharCode(65+i)}</span></button>`:'').join('')}</div>`;
+  const words=p.env.filter(w=>!p.used.includes(w));
+  return `<p class="tag">딜러룸 · ${who}</p><h2>${S.round}라운드 히든 워드를 정하세요</h2><p class="sub">${S.round===1?'봉투 속 단어 5개 중 1개. 나머지 4개는 2라운드용으로 남습니다.':'남은 단어 4개 중 1개.'}</p><div class="words">${words.map(w=>`<button class="word ${S.sel===w?'sel':''}" data-act="pick" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><button class="pri big" data-act="lock" ${S.sel?'':'disabled'}>히든 워드 확정하고 화면 가리기</button>`;
+}
+const vReady=()=>`<p class="tag">딜러룸 종료</p><h1>${S.round}라운드 히든 워드 결정 완료</h1><p class="sub">첫 출제자는 <b>${esc(nm(S.order[0]))}</b>. 힌트 제한시간 ${S.cfg.hintMin}분, 차수당 힌트 최대 ${S.cfg.maxHints}개.</p><button class="pri big" data-act="startTurns">출제 시작</button>`;
+function vHints(detail){
+  if(!S.hints.length)return '<p class="empty">아직 힌트가 없어요. 출제자가 첫 힌트를 입력하세요.</p>';
+  const last=S.hints.length-1;
+  return `<ol class="hints">${S.hints.map((h,i)=>`<li class="${h.ai?'ai':''} ${h.s>=S.cfg.stop?'stop':''} ${i===last&&!detail?'new':''}"><span class="ph">${h.ai?'AI 공개':h.ph+'차'}</span><span class="hw">${esc(h.w)}</span><span class="bar"><i style="width:${clamp(h.s)}%"></i></span><b class="pct">${Number(h.s).toFixed(2)}%</b>${detail&&(h.rk!=null||h.rel)?`<span class="det">${h.rel?'관계: '+esc(h.rel)+' · ':''}${h.orth?'글자 닮음 · ':''}${h.cmp?'합성어('+esc(h.cmp)+') · ':''}${h.rk!=null?h.rk+'위 · 벡터 유사도 '+h.v+' · 공통 이웃 '+h.o+'%':''}</span>`:''}</li>`).join('')}</ol>`;
+}
+function vHint(){
+  const p=pres(),m=mult(),n=S.players.length;
+  const head=`<p class="tag">${S.round}라운드 · 출제 ${S.turn+1}/${n} · ${S.phase}차 힌트 제시</p><div class="hhead"><div><h1>${esc(nm(p))}<small>의 히든 워드</small></h1><p class="sub">이번 차수에 아무도 못 맞히면 출제자 <b>+${S.phase*m}점</b> · 이번 차수 힌트 ${S.pc}/${S.cfg.maxHints}</p></div><div class="clock"><span id="tm" class="timer">${fmt(left())}</span>${S.done?'':`<button data-act="pause">${S.left!=null?'재개':'일시정지'}</button>`}</div></div>`;
+  let ctrl;
+  if(!S.done)ctrl=`<div class="hin"><input id="hint" placeholder="힌트 단어 (한글 명사)" autocomplete="off" maxlength="12" ${busy?'disabled':''}>${aiState==='off'?'<input id="ms" class="ms" type="number" min="0" max="100" step="0.01" placeholder="유사도 %">':''}<button class="pri big" data-act="hint" ${busy?'disabled':''}>${busy?'AI 산출 중…':'힌트 공개'}</button></div><div class="row"><button data-act="endh" ${busy?'disabled':''}>힌트 제시 마치기</button><button data-act="peek">출제자 단어 확인</button></div>`;
+  else ctrl=`<div class="banner">${S.stopHit?`유사도 ${S.cfg.stop}% 이상 힌트 등장 — 힌트 제시 즉시 종료`:busy?'AI가 히든 워드와 가장 유사한 단어를 찾는 중…':aiState==='on'?'힌트 제시 종료 — AI가 히든 워드와 가장 유사한 단어를 공개했습니다':'힌트 제시 종료'}</div><button class="pri big" data-act="toGuess" ${busy?'disabled':''}>답안 작성 시작</button>`;
+  return head+vHints(false)+ctrl;
+}
+function vGuess(){
+  const g=S.guesses[S.gi],p=P(g.p),who=`${g.p+1}번 · ${esc(p.name)}`;
+  const tm=`<p class="gtime">답안 제한시간 <span id="tm" class="timer-s">${fmt(S.gdeadline-Date.now())}</span> · ${S.gi+1}/${S.guesses.length}번째</p>`;
+  if(S.cover)return tm+cover('답안 작성',who,'다른 사람은 화면을 보지 마세요. 아래 공개 힌트를 보며 기다려 주세요.','입장','gIn')+vHints(false);
+  return `${tm}<p class="tag">답안 작성 · ${who}</p><h2>${esc(nm(pres()))}의 히든 워드는?</h2><div class="hin"><input id="g1" class="secret" placeholder="정답 단어" autocomplete="off" maxlength="12">${S.extra?'<input id="g2" class="secret" placeholder="추가 답안 (피스 1개)" autocomplete="off" maxlength="12">':''}</div><div class="row"><button class="pri big" data-act="gsub">제출하고 화면 가리기</button>${!S.extra&&p.pieces>0&&!(S.pu||{})[g.p]?`<button data-act="extra">피스 1개로 답안 추가 (보유 ${p.pieces})</button>`:''}<label class="chk"><input type="checkbox" id="showtxt"> 글자 보이기</label></div>${vHints(false)}`;
+}
+function vOpen(){
+  if(!S.opened)return `<p class="tag">${S.phase}차 답안</p><h1>모든 답안 제출 완료</h1><p class="sub">하나, 둘, 셋 하면 동시에 공개합니다.</p><button class="pri big" data-act="open">답안 동시 공개</button>${vHints(false)}`;
+  const m=mult(),p=pres(),win=S.guesses.filter(g=>g.ok.some(Boolean));
+  const res=win.length?`정답자 ${win.map(g=>esc(nm(g.p))).join(', ')} — 각 +${m}점, ${esc(nm(p))}의 출제 종료`:`정답자 없음 — ${esc(nm(p))} ${S.phase}차 생존 +${S.phase*m}점${S.phase<3?` · ${S.phase+1}차 힌트로`:' · 출제 종료'}`;
+  return `<p class="tag">${S.phase}차 답안 공개</p><h2>답안</h2><div class="answers">${S.guesses.map((g,gi)=>`<div class="ans"><span class="who">${g.p+1}번 ${esc(nm(g.p))}</span>${g.w.map((w,wi)=>`<button class="aw ${g.ok[wi]?'ok':''}" data-act="tog" data-g="${gi}" data-w="${wi}">${esc(w)}<em>${g.ok[wi]?'정답':'오답'}</em></button>`).join('')}</div>`).join('')}</div><p class="sub">오타처럼 판정이 애매하면 답안을 눌러 정답/오답을 바꿀 수 있어요.</p><div class="banner">${res}</div><button class="pri big" data-act="confirm">결과 확정</button>`;
+}
+function vTurnEnd(){
+  const p=pres(),n=S.players.length,nx=S.turn+1<n?`다음 출제자: ${esc(nm(S.order[S.turn+1]))}`:S.round===1?'2라운드로':'최종 결과 보기';
+  return `<p class="tag">${S.round}라운드 · ${esc(nm(p))}의 출제 종료</p><div class="reveal"><span>히든 워드</span><strong>${esc(hw(p))}</strong></div><p class="sub">${S.endReason==='guessed'?`${S.phase}차에서 정답이 나왔습니다.`:'3차까지 아무도 맞히지 못했습니다. 완벽 방어!'}</p><h2>AI 유사도 판정 내역</h2>${vHints(true)}<button class="pri big" data-act="next">${nx}</button>`;
+}
+function vFinal(){
+  const rk=ranked(),n=rk.length,live=Math.max(1,Math.round(n/3)),minS=Math.min(...S.players.map(p=>p.score));
+  const lab=r=>r.p.score===minS&&r.r>1?['탈락','out']:r.r<=live?['생활동','live']:['감옥동','jail'];
+  return `<p class="tag">게임 종료</p><h1>${rk.filter(r=>r.r===1).map(r=>esc(r.p.name)).join(', ')} <b>우승</b></h1><p class="sub">최종 승점 순위. 방송처럼 상위권은 생활동, 하위권은 감옥동, 최하위는 탈락!</p><ol class="fin">${rk.map(r=>{const[l,c]=lab(r);return `<li class="${c}"><span class="rk">${r.r}위</span><span class="nm">${esc(r.p.name)}</span><span class="tagc">${l}</span><b class="sc">${r.p.score}</b></li>`}).join('')}</ol><div class="row"><button class="pri big" data-act="again">같은 멤버로 다시</button><button data-act="home">처음으로</button></div>`;
+}
+function vBoard(){
+  const m=mult(),live=['hint','guess','open','turnEnd'].includes(S.screen);
+  return `<aside class="board"><h2>점수판</h2><ol>${ranked().map(({p,i,r})=>`<li class="${live&&i===pres()?'now':''}"><span class="rk">${r}</span><span class="nm">${i+1}. ${esc(p.name)}${live&&i===pres()?'<small>출제 중</small>':''}</span><span class="pc">피스 ${p.pieces}</span><b class="sc">${p.score}</b></li>`).join('')}</ol>
+<div class="pts"><h3>배점 · ${S.round}라운드${m>1?' (2배)':''}</h3><ul><li><span>정답자</span><b>+${m}</b></li><li><span>출제자 1차 생존</span><b>+${m}</b></li><li><span>출제자 2차 생존</span><b>+${2*m}</b></li><li><span>출제자 3차 생존</span><b>+${3*m}</b></li></ul></div>
+<div class="log"><h3>기록</h3><ul>${S.log.slice(0,10).map(t=>`<li>${esc(t)}</li>`).join('')||'<li>아직 없음</li>'}</ul></div></aside>`;
+}
+function vPeek(){
+  if(!S.peek)return '';const p=pres();
+  return `<div class="ov">${S.peek===1?cover('출제자 단어 확인',`${p+1}번 · ${esc(nm(p))}`,'출제자 외에는 화면을 보지 마세요.','확인','peek2')+'<button class="x" data-act="peek0">취소</button>':`<div class="cover"><p class="tag">내 히든 워드</p><h1>${esc(hw(p))}</h1><button class="pri big" data-act="peek0">가리기</button></div>`}</div>`;
+}
+function render(){
+  const V={setup:vSetup,draw:vDraw,dealer:vDealer,ready:vReady,hint:vHint,guess:vGuess,open:vOpen,turnEnd:vTurnEnd,final:vFinal}[S.screen]||vSetup;
+  const pill=aiState==='on'?'<span class="pill on">AI 준비됨 · 오프라인</span>':aiState==='wait'?'<span class="pill">AI 사전 불러오는 중…</span>':'<span class="pill">AI 사전 없음 · 유사도 수동 입력</span>';
+  $('#app').innerHTML=`<header class="top"><span class="logo">히든 <b>워드</b></span>${S.screen!=='setup'?`<span class="pill">${S.round}라운드</span>`:''}${pill}<span class="sp"></span>${S.screen!=='setup'?'<button data-act="reset">새 게임</button>':''}</header><main class="wrap ${S.screen==='setup'?'solo':''}"><section class="stage">${V()}${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}${vPeek()}</section>${S.screen==='setup'?'':vBoard()}</main>`;
+  const f=$('#hint')||$('#g1');if(f&&!S.peek)f.focus();
+}
+function act(a,b){
+  const c=S.cfg;msg='';
+  switch(a){
+    case 'n-':c.n=Math.max(2,c.n-1);return go();
+    case 'n+':c.n=Math.min(8,c.n+1);return go();
+    case 'start':return start();
+    case 'toDealer':Object.assign(S,{dealer:0,cover:true,sel:null,screen:'dealer'});return go();
+    case 'dIn':S.cover=false;return go();
+    case 'env':{const i=+b.dataset.i;if(S.envs[i].taken!=null)return;P(S.dealer).env=S.envs[i].words.slice();S.envs[i].taken=S.dealer;return go()}
+    case 'pick':S.sel=b.dataset.w;return go();
+    case 'lock':{const p=P(S.dealer);if(!S.sel)return;p.hw[S.round-1]=S.sel;p.used.push(S.sel);log(`${p.name} 히든 워드 결정`);S.sel=null;S.dealer++;S.cover=true;if(S.dealer>=S.players.length)S.screen='ready';return go()}
+    case 'startTurns':S.turn=0;S.hints=[];S.phase=1;startPhase();return go();
+    case 'hint':return submitHint();
+    case 'endh':return endHints();
+    case 'pause':if(S.done)return;if(S.left!=null){S.deadline=Date.now()+S.left;S.left=null}else S.left=left();return go();
+    case 'peek':S.peek=1;return go();
+    case 'peek2':S.peek=2;return go();
+    case 'peek0':S.peek=0;return go();
+    case 'toGuess':return startGuess();
+    case 'gIn':S.cover=false;return go();
+    case 'extra':{const v=$('#g1')?$('#g1').value:'';S.extra=true;go();if($('#g1'))$('#g1').value=v;const g2=$('#g2');if(g2)g2.focus();return}
+    case 'gsub':return submitGuess();
+    case 'open':return openAll();
+    case 'tog':{const g=S.guesses[+b.dataset.g];g.ok[+b.dataset.w]=!g.ok[+b.dataset.w];return go()}
+    case 'confirm':return confirmResult();
+    case 'next':return nextTurn();
+    case 'again':return start();
+    case 'home':S=Object.assign(fresh(),{cfg:S.cfg,cache:S.cache});return go();
+    case 'reset':
+      if(!armReset){armReset=true;b.textContent='한 번 더 누르면 초기화';setTimeout(()=>{armReset=false;const r=$('[data-act=reset]');if(r)r.textContent='새 게임'},3000);return}
+      armReset=false;S=Object.assign(fresh(),{cfg:S.cfg,cache:S.cache});return go();
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)act(b.dataset.act,b)});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const id=e.target.id;
+  if(id==='hint'||id==='ms'){e.preventDefault();submitHint()}
+  else if(id==='g1'||id==='g2'){e.preventDefault();submitGuess()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.name!=null){S.cfg.names[+t.dataset.name]=t.value;save()}
+  else if(t.dataset.cfg){S.cfg[t.dataset.cfg]=t.value;save()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='showtxt')document.querySelectorAll('#g1,#g2').forEach(i=>i.classList.toggle('secret',!e.target.checked))});
+setInterval(()=>{
+  const t=$('#tm');
+  if(S.screen==='hint'){
+    const l=left();
+    if(t){t.textContent=fmt(l);t.classList.toggle('warn',l<60000)}
+    if(!S.done&&!busy&&S.left==null&&l<=0){endHints();startGuess()}
+  }else if(S.screen==='guess'){const l=S.gdeadline-Date.now();if(t){t.textContent=fmt(l);t.classList.toggle('warn',l<60000)}if(l<=0)guessTimeUp()}
+},250);
+render();
+loadEngine();
+}
+</script>
+</body>
+</html>
