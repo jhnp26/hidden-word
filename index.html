@@ -143,13 +143,17 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 /* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
    정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
 const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
+const DV='4'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
 async function loadEngine(){
+  for(let tr=0;tr<3;tr++){
+  if(tr){aiState='wait';await new Promise(r=>setTimeout(r,1500*tr))}
   try{
-    const get=(u,k)=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
+    const get=(u,k)=>fetch(u+'?v='+DV,tr?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
     const bin=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
     const [t,v,b,rl,ex]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null)]);
     ENG.rel=rl||{};
-    const base=t.split('\n'),ew=(ex&&ex.words)||[];
+    const base=t.split('\n');let ew=(ex&&ex.words)||[];
+    if(ew.length){try{if(atob(ex.vec.trim()).length!==ew.length*128||atob(ex.nb.trim()).length!==ew.length*60)ew=[]}catch(e){ew=[]}}
     ENG.base=base.length;ENG.vocab=base.concat(ew);ENG.N=ENG.vocab.length;ENG.idx=new Map(ENG.vocab.map((w,i)=>[w,i]));
     const bx=new Int8Array(v),bn=new Uint16Array(b);
     if(ew.length){
@@ -161,6 +165,8 @@ async function loadEngine(){
     ENG.D=ENG.X.length/ENG.N;
     aiState=ENG.D===128&&ENG.nb.length===ENG.N*ENG.K?'on':'off';
   }catch(e){aiState='off'}
+  if(aiState==='on')break;
+  }
   const keep=$('#hint')?$('#hint').value:null;render();if(keep!=null&&$('#hint'))$('#hint').value=keep;
 }
 function table(h){
@@ -261,7 +267,7 @@ const shardOf=k=>fnv(k)%BULK.ns;
 function bulkKeys(w){const lw=w.toLowerCase(),c=[lw];for(const j of JOSA)if(lw.length>j.length+1&&lw.endsWith(j))c.push(lw.slice(0,-j.length));return[...new Set(c)]}
 function bulkFetch(keys){
   return Promise.all([...new Set(keys.map(shardOf))].map(id=>{
-    if(!BULK.load.has(id))BULK.load.set(id,fetch('data/bulk/'+id.toString(16).padStart(3,'0')+'.txt').then(r=>r.ok?r.text():'').catch(()=>'').then(t=>{
+    if(!BULK.load.has(id))BULK.load.set(id,fetch('data/bulk/'+id.toString(16).padStart(3,'0')+'.txt?v='+DV).then(r=>r.ok?r.text():'').catch(()=>'').then(t=>{
       const m=new Map();for(const l of t.split(/\r?\n/)){const i=l.indexOf('\t');if(i>0)m.set(l.slice(0,i),l.slice(i+1))}BULK.ready.set(id,m)}));
     return BULK.load.get(id);
   }));
@@ -515,7 +521,7 @@ function vPeek(){
 }
 function render(){
   const V={setup:vSetup,draw:vDraw,dealer:vDealer,ready:vReady,hint:vHint,guess:vGuess,open:vOpen,turnEnd:vTurnEnd,final:vFinal}[S.screen]||vSetup;
-  const pill=aiState==='on'?'<span class="pill on">AI 준비됨 · 오프라인</span>':aiState==='wait'?'<span class="pill">AI 사전 불러오는 중…</span>':'<span class="pill">AI 사전 없음 · 유사도 수동 입력</span>';
+  const pill=aiState==='on'?'<span class="pill on">AI 준비됨 · 오프라인</span>':aiState==='wait'?'<span class="pill">AI 사전 불러오는 중…</span>':'<button class="pill" data-act="aiRetry">AI 사전 못 불러옴 · 눌러서 다시 시도</button>';
   $('#app').innerHTML=`<header class="top"><span class="logo">히든 <b>워드</b></span>${S.screen!=='setup'?`<span class="pill">${S.round}라운드</span>`:''}${pill}<span class="sp"></span>${S.screen!=='setup'?'<button data-act="reset">새 게임</button>':''}</header><main class="wrap ${S.screen==='setup'?'solo':''}"><section class="stage">${V()}${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}${vPeek()}</section>${S.screen==='setup'?'':vBoard()}</main>`;
   const f=$('#hint')||$('#g1');if(f&&!S.peek)f.focus();
 }
@@ -525,6 +531,7 @@ function act(a,b){
     case 'n-':c.n=Math.max(2,c.n-1);return go();
     case 'n+':c.n=Math.min(8,c.n+1);return go();
     case 'start':return start();
+    case 'aiRetry':aiState='wait';ENG.cache.clear();render();return loadEngine();
     case 'toDealer':Object.assign(S,{dealer:0,cover:true,sel:null,screen:'dealer'});return go();
     case 'dIn':S.cover=false;return go();
     case 'env':{const i=+b.dataset.i;if(S.envs[i].taken!=null)return;P(S.dealer).env=S.envs[i].words.slice();S.envs[i].taken=S.dealer;return go()}
