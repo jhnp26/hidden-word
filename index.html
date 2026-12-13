@@ -143,7 +143,7 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 /* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
    정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
 const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
-const DV='5'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
+const DV='6'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
 async function loadEngine(){
   for(let tr=0;tr<3;tr++){
   if(tr){aiState='wait';await new Promise(r=>setTimeout(r,1500*tr))}
@@ -199,12 +199,14 @@ const ABS=[[-.2,0],[-.03,8],[.09,30],[.19,60],[.28,80],[.35,90],[.40,95],[.47,98
 function absPct(c){if(c<=ABS[0][0])return 0;for(let i=1;i<ABS.length;i++){const[x0,y0]=ABS[i-1],[x1,y1]=ABS[i];if(c<=x1)return y0+(y1-y0)*(c-x0)/(x1-x0)}return 99.5}
 const score=(r,c)=>Math.round(Math.min(toPct(r),absPct(c))*100)/100;
 function crank(t,x){let lo=0,hi=t.top.length;while(lo<hi){const m=(lo+hi)>>1;if(t.top[m]>x)lo=m+1;else hi=m}return lo+1}
-/* 관계적 구조 보정: 동의어·상위어/하위어·반의어는 방송처럼 95% 이상, 한 단계 위 범주는 90% 안팎 */
-const REL_NAME={s:'동의어',h:'상위어·하위어',a:'반의어',g:'넓은 범주',c:'같은 종류(낮춤)'};
+/* 관계적 구조 보정: 동의어·상위어/하위어는 95% 이상, 한 단계 위 범주는 90% 안팎, 반의어·같은 종류는 92%까지 */
+const REL_NAME={s:'동의어',h:'상위어·하위어',a:'반의어',g:'넓은 범주',c:'같은 종류'};
+/* 반의어(겨울-여름)·같은 종류(겨울-봄)는 가깝긴 해도 정답 근처는 아니라서 즉시 종료(95%)가 안 나오게 92%까지만 */
+const REL_CAP=92;
 const KINDS=new Set('과일 채소 곡식 음식 음료 술 간식 양념 동물 새 곤충 물고기 해산물 파충류 양서류 벌레 꽃 나무 가구 가전제품 전자제품 옷 신발 장신구 잡화 생활용품 도구 문구 장난감 놀이기구 교통수단 직업 왕족 상상의존재 운동 취미 악기 보석 색깔 요일 천체 계절 방 화장품 조명 전기용품 실험도구 건물 가게 장소 지형 날씨 자연재해 병 의료용품 가족 신체'.split(' '));
 function relOf(h,w){const RL=ENG.rel||{},r=RL[h]||{},q=RL[w]||{};for(const k of['s','h','a','g'])if((r[k]&&r[k].includes(w))||(q[k]&&q[k].includes(h)))return k;if(q.h&&RL[h]){const A=(r.h||[]).concat(r.g||[]),B=q.h.concat(q.g||[]);if((r.h||[]).some(x=>KINDS.has(x)&&B.includes(x))||q.h.some(x=>KINDS.has(x)&&A.includes(x)))return'c'}return null}
-function relFloor(k,c){const x=Math.max(0,Math.min(1,c));return k==='s'?Math.min(99.4,97+2*x):k==='a'?Math.min(98.9,95.3+3*x):k==='h'?Math.min(98.9,Math.max(88,86+22*x)):k==='g'?Math.min(94.5,88+6*x):0}
-function withRel(o,h,w){const k=relOf(h,w);if(!k)return o;if(k==='c')return o;/* 같은 종류(호랑이-사자) 상한은 관계 사전에 실린 단어에만 걸려 들쭉날쭉해서 없앰 */const f=Math.round(relFloor(k,(o.v||40)/100)*100)/100;if(f>o.s){o.s=f}o.rel=REL_NAME[k];return o}
+function relFloor(k,c){const x=Math.max(0,Math.min(1,c));return k==='s'?Math.min(99.4,97+2*x):k==='a'?Math.min(REL_CAP,84+8*x):k==='h'?Math.min(98.9,Math.max(88,86+22*x)):k==='g'?Math.min(94.5,88+6*x):0}
+function withRel(o,h,w){const k=relOf(h,w);if(!k)return o;if(k==='c'||k==='a'){o.cap=REL_CAP;o.rel=REL_NAME[k]}if(k==='c'){if(o.s>REL_CAP)o.s=REL_CAP;return o}const f=Math.round(relFloor(k,(o.v||40)/100)*100)/100;if(f>o.s){o.s=f}if(o.cap!=null&&o.s>o.cap)o.s=o.cap;o.rel=REL_NAME[k];return o}
 /* 자모 분해 (글자 닮음 계산용) */
 function jamo(w){const t=[];for(const ch of w){const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171){t.push(ch);continue}t.push('c'+((c/588)|0),'v'+(((c%588)/28)|0));if(c%28)t.push('j'+(c%28))}return t}
 function dice(a,b){if(!a.length||!b.length)return 0;const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);let n=0;for(const x of b){const k=m.get(x);if(k){n++;m.set(x,k-1)}}return 2*n/(a.length+b.length)}

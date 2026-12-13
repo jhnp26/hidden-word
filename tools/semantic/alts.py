@@ -23,11 +23,11 @@ for i, ss in by.items():
     cand = [(j, p) for j, p in ss if p >= 1.8]                  # 용례가 있는 일상적인 뜻만
     if len(cand) < 2: continue
     main = P[i]; out = []
-    for j, p in cand[:5]:
+    for j, p in cand[:6]:
         x = B.unit(np.hstack([np.sqrt(.15) * B.O[i], np.sqrt(.05) * B.E[i], np.sqrt(.8) * S[j]]))  # 다른 뜻은 뜻풀이 위주
         v = B.unit((x - mu) @ W)
         if float(v @ main) < .93: out.append(v)                 # 대표 뜻과 충분히 다른 뜻만
-    for v in out[:3]:
+    for v in out[:5]:
         words.append(B.V[i]); vecs.append(np.clip(np.round(v * 127), -127, 127).astype(np.int8))
 q = np.array(vecs, np.int8)
 json.dump({'w': words, 'vec': base64.b64encode(q.tobytes()).decode()}, open(B.HW + 'alt.json', 'w', encoding='utf-8'), ensure_ascii=False)
