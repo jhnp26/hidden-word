@@ -143,7 +143,7 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 /* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
    정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
 const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
-const DV='6'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
+const DV='7'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
 async function loadEngine(){
   for(let tr=0;tr<3;tr++){
   if(tr){aiState='wait';await new Promise(r=>setTimeout(r,1500*tr))}
@@ -188,14 +188,15 @@ function table(h){
 /* 눈금: 자주 쓰는 명사 1만 6천 개 중 히든 워드와 가까운 순위 → %
    (방송처럼 좋은 힌트는 95% 이상이 자주 나오고, 무관한 단어는 한 자릿수까지 떨어짐) */
 const REVEAL_MAX=15509;
-const PTS=[[1,99.5],[5,98],[20,95],[60,90],[200,80],[700,60],[2500,30],[8000,8],[15509,1]];
+/* 방송 데드 어게인 5일차 실제 힌트 70여 개(나무-소나무 96.5, 손님-고객 99.8, 이별-지구 8.5 …)에 맞춘 눈금: 관련 있으면 80~97, 거의 같은 말은 99 이상, 무관하면 한 자릿수 */
+const PTS=[[1,99.6],[5,98.8],[15,97],[35,95],[80,92.5],[200,88.5],[600,83],[1500,72],[3500,48],[6000,22],[9000,7],[15509,1]];
 function toPct(r){
   const L=Math.log10(r);
   for(let i=1;i<PTS.length;i++){const[r0,y0]=PTS[i-1],[r1,y1]=PTS[i];if(r<=r1)return Math.round((y0+(y1-y0)*(L-Math.log10(r0))/(Math.log10(r1)-Math.log10(r0)))*100)/100}
   return .5;
 }
 /* 절대 유사도 안전장치: 순위만 높고 실제로는 거리가 먼 단어가 95%를 넘지 않게 */
-const ABS=[[-.2,0],[-.03,8],[.09,30],[.19,60],[.28,80],[.35,90],[.40,95],[.47,98],[.55,99.5]];
+const ABS=[[-.2,0],[-.05,8],[.05,30],[.12,55],[.2,78],[.28,88],[.35,93.5],[.40,96],[.47,98.3],[.55,99.6]];
 function absPct(c){if(c<=ABS[0][0])return 0;for(let i=1;i<ABS.length;i++){const[x0,y0]=ABS[i-1],[x1,y1]=ABS[i];if(c<=x1)return y0+(y1-y0)*(c-x0)/(x1-x0)}return 99.5}
 const score=(r,c)=>Math.round(Math.min(toPct(r),absPct(c))*100)/100;
 function crank(t,x){let lo=0,hi=t.top.length;while(lo<hi){const m=(lo+hi)>>1;if(t.top[m]>x)lo=m+1;else hi=m}return lo+1}
@@ -336,8 +337,8 @@ function judge(h,w){
   if(R.base===h)return R.alias?{s:97.5,rel:'별칭·의성어',via:R.via,key:w}:{same:true,via:R.via};
   let o;
   if(R.j!=null){const t=table(h),j=R.j,r=crank(t,t.sc[j]);o={s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r};
-    /* 뜻이 여럿인 힌트(눈: 눈동자/내리는 눈)는 뜻마다 계산해서 가장 잘 맞는 뜻으로 */
-    const alts=ENG.alt&&ENG.alt.get(ENG.vocab[j]);if(alts){const{X,D}=ENG,ho=ENG.idx.get(h)*D;for(const a of alts){let s=0;for(let d=0;d<D;d++)s+=a[d]*X[ho+d];const c=s/16129,ra=crank(t,c),sa=Math.round(score(ra,c)*.95*100)/100;if(sa>o.s)o={s:sa,v:Math.round(c*1000)/10,o:o.o,rk:ra,sense:true}}}}
+    /* 뜻이 여럿인 힌트(눈: 눈동자/내리는 눈)는 뜻마다 계산해서 가장 잘 맞는 뜻으로 — 방송도 대기-열 95.5, 나침반-북 96.5처럼 다른 뜻을 그대로 인정 */
+    const alts=ENG.alt&&ENG.alt.get(ENG.vocab[j]);if(alts){const{X,D}=ENG,ho=ENG.idx.get(h)*D;for(const a of alts){let s=0;for(let d=0;d<D;d++)s+=a[d]*X[ho+d];const c=s/16129,ra=crank(t,c),sa=score(ra,c);if(sa>o.s)o={s:sa,v:Math.round(c*1000)/10,o:o.o,rk:ra,sense:true}}}}
   else if(R.bv)o=bulkScore(h,R.bv);
   else if(R.parts&&R.parts.length)o=vecScore(h,R.parts,R.ws);
   else o={s:3};
