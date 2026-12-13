@@ -135,7 +135,7 @@ const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
 const num=(v,a,b,d)=>{v=parseFloat(v);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
 const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 
-/* ── 오프라인 AI 유사도 (Word2Vec 계열 단어 벡터, 인터넷·Claude 불필요) ──
+/* ── 오프라인 AI 유사도 (말뭉치 벡터 40% + e5 단어 10% + e5 뜻풀이 50% → 128차원, 인터넷·Claude 불필요. 만드는 법 tools/semantic/README.md) ──
    방송 AI처럼 단어 벡터 하나가 세 기준을 함께 담는다:
    의미적 거리·문맥적 공생 → 벡터 코사인(같은 문맥에 쓰이는 단어일수록 가깝고, 반의어도 가까움)
    관계적 구조 → 두 단어의 '가장 가까운 이웃 30개'가 얼마나 겹치는가
@@ -143,14 +143,14 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 /* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
    정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
 const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
-const DV='4'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
+const DV='5'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
 async function loadEngine(){
   for(let tr=0;tr<3;tr++){
   if(tr){aiState='wait';await new Promise(r=>setTimeout(r,1500*tr))}
   try{
     const get=(u,k)=>fetch(u+'?v='+DV,tr?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
     const bin=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-    const [t,v,b,rl,ex]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null)]);
+    const [t,v,b,rl,ex,al]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null),get('data/alt.json','json').catch(()=>null)]);
     ENG.rel=rl||{};
     const base=t.split('\n');let ew=(ex&&ex.words)||[];
     if(ew.length){try{if(atob(ex.vec.trim()).length!==ew.length*128||atob(ex.nb.trim()).length!==ew.length*60)ew=[]}catch(e){ew=[]}}
@@ -161,6 +161,7 @@ async function loadEngine(){
       ENG.X=new Int8Array(bx.length+xx.length);ENG.X.set(bx);ENG.X.set(xx,bx.length);
       ENG.nb=new Uint16Array(bn.length+nn.length);ENG.nb.set(bn);ENG.nb.set(nn,bn.length);
     }else{ENG.X=bx;ENG.nb=bn}
+    ENG.alt=new Map();if(al&&al.w){const av=new Int8Array(bin(al.vec));if(av.length===al.w.length*128)al.w.forEach((w,k)=>{if(!ENG.alt.has(w))ENG.alt.set(w,[]);ENG.alt.get(w).push(av.subarray(k*128,k*128+128))})}
     ENG.noAns=new Set((ex&&ex.noAnswer)||[]);ENG.alias=(ex&&ex.alias)||{};
     ENG.D=ENG.X.length/ENG.N;
     aiState=ENG.D===128&&ENG.nb.length===ENG.N*ENG.K?'on':'off';
@@ -187,14 +188,14 @@ function table(h){
 /* 눈금: 자주 쓰는 명사 1만 6천 개 중 히든 워드와 가까운 순위 → %
    (방송처럼 좋은 힌트는 95% 이상이 자주 나오고, 무관한 단어는 한 자릿수까지 떨어짐) */
 const REVEAL_MAX=15509;
-const PTS=[[1,99.5],[5,98],[20,95],[60,91],[200,85],[700,70],[2500,45],[8000,15],[15509,1]];
+const PTS=[[1,99.5],[5,98],[20,95],[60,90],[200,80],[700,60],[2500,30],[8000,8],[15509,1]];
 function toPct(r){
   const L=Math.log10(r);
   for(let i=1;i<PTS.length;i++){const[r0,y0]=PTS[i-1],[r1,y1]=PTS[i];if(r<=r1)return Math.round((y0+(y1-y0)*(L-Math.log10(r0))/(Math.log10(r1)-Math.log10(r0)))*100)/100}
   return .5;
 }
 /* 절대 유사도 안전장치: 순위만 높고 실제로는 거리가 먼 단어가 95%를 넘지 않게 */
-const ABS=[[-.2,0],[0,15],[.1,35],[.2,60],[.3,80],[.4,92],[.45,95.5],[.5,97],[.6,99],[.7,99.5]];
+const ABS=[[-.2,0],[-.03,8],[.09,30],[.19,60],[.28,80],[.35,90],[.40,95],[.47,98],[.55,99.5]];
 function absPct(c){if(c<=ABS[0][0])return 0;for(let i=1;i<ABS.length;i++){const[x0,y0]=ABS[i-1],[x1,y1]=ABS[i];if(c<=x1)return y0+(y1-y0)*(c-x0)/(x1-x0)}return 99.5}
 const score=(r,c)=>Math.round(Math.min(toPct(r),absPct(c))*100)/100;
 function crank(t,x){let lo=0,hi=t.top.length;while(lo<hi){const m=(lo+hi)>>1;if(t.top[m]>x)lo=m+1;else hi=m}return lo+1}
@@ -332,7 +333,9 @@ function judge(h,w){
   /* 조사·어미만 다른 말(학교에서, 슬픈)은 같은 말로 보고 막는다. 별칭·의성어(냥이, 꿀꿀)는 다른 말이라 동의어 점수 */
   if(R.base===h)return R.alias?{s:97.5,rel:'별칭·의성어',via:R.via,key:w}:{same:true,via:R.via};
   let o;
-  if(R.j!=null){const t=table(h),j=R.j,r=crank(t,t.sc[j]);o={s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r}}
+  if(R.j!=null){const t=table(h),j=R.j,r=crank(t,t.sc[j]);o={s:score(r,t.cos[j]),v:Math.round(t.cos[j]*1000)/10,o:Math.round(t.ov[j]*100),rk:r};
+    /* 뜻이 여럿인 힌트(눈: 눈동자/내리는 눈)는 뜻마다 계산해서 가장 잘 맞는 뜻으로 */
+    const alts=ENG.alt&&ENG.alt.get(ENG.vocab[j]);if(alts){const{X,D}=ENG,ho=ENG.idx.get(h)*D;for(const a of alts){let s=0;for(let d=0;d<D;d++)s+=a[d]*X[ho+d];const c=s/16129,ra=crank(t,c),sa=Math.round(score(ra,c)*.95*100)/100;if(sa>o.s)o={s:sa,v:Math.round(c*1000)/10,o:o.o,rk:ra,sense:true}}}}
   else if(R.bv)o=bulkScore(h,R.bv);
   else if(R.parts&&R.parts.length)o=vecScore(h,R.parts,R.ws);
   else o={s:3};
@@ -450,7 +453,7 @@ const RULES=`<details class="rules"><summary>규칙과 배점 보기</summary><u
 <li>출제자를 뺀 나머지는 답안을 몰래 써서 동시에 공개합니다. 피스 1개로 답안 1개를 추가할 수 있어요(한 히든 워드에 피스는 1개까지).</li>
 <li>누군가 맞히면 정답자 +1점, 그 출제자의 차례는 끝. 아무도 못 맞히면 출제자가 1차 +1, 2차 +2, 3차 +3점을 얻고 다음 차수로(최대 3차).</li>
 <li>2라운드는 모든 승점이 2배. 최종 승점으로 순위를 매깁니다.</li>
-<li><b>AI 유사도</b>는 방송처럼 Word2Vec 계열 단어 벡터로 계산합니다(인터넷·Claude 불필요). 한국어 언어 모델(Kiwi) 벡터 85% + fastText 계열 벡터 15%를 섞었어요.
+<li><b>AI 유사도</b>는 방송처럼 Word2Vec 계열 단어 벡터로 계산합니다(인터넷·Claude 불필요). 말뭉치 단어 벡터(Kiwi·fastText)에 다국어 AI 모델(multilingual-e5)로 읽은 단어와 국어사전 뜻풀이를 섞었어요. 뜻이 여러 개인 말은 실제로 많이 쓰이는 뜻 쪽으로 계산해요.
 <br>방송 예시(히든 워드 '행복') 기준:<br>· 의미적 거리: 뜻이 같거나 비슷한 말 — 기쁨, 행복함, 만족<br>· 문맥적 공생: 함께 자주 쓰이는 말 — 인생, 성공, 결혼
 <br>· 관계적 구조: 상위어·반의어 같은 관계 — 감정, 사랑, 불행 (과일-사과, 여름-겨울)<br>· 글자 닮음: 철자가 거의 같으면(바다-바닥, 바다-바닷가) 높게 나오지만, 글자만으로는 90%를 넘지 않아요.
 <br>· 점수는 자주 쓰는 명사 1만 6천 개 중 히든 워드와 얼마나 가까운 순위인지를 %로 바꾼 값이에요. 딱 맞는 힌트는 95% 이상이 꽤 나오고(바다-해변 96, 기차-열차 99, 휴대폰-전화 97), 무관하면 한 자릿수까지 떨어져요. 다의어는 다른 뜻 쪽으로 튈 수 있어요.<br>· 힌트는 <b>아무 단어나</b> 쓸 수 있어요. 연예인·캐릭터·브랜드·게임 같은 고유명사와 외래어(아이유, 피카츄, 스타벅스, 와이파이), 줄임말·의성어(냥이, 멍멍, bts)도 돼요. 표준국어대사전 표제어와 나무위키 문서 제목(2021년 3월 기준)도 뜻풀이·첫 문단으로 계산해요(가오리백숙, 카피바라, 비틀즈). 그래도 없는 말은 조사·어미를 떼거나(학교에서→학교, 춥다→추위) 합성어로 쪼개거나(영상통화→영상+통화) 철자가 비슷한 말로 추정해서 계산해요.<br>· 정답(히든 워드)은 외래어·고유명사가 아닌 우리말 명사만 나와요.<br>· 히든 워드가 그대로 들어간 힌트(바다→바다새)나 조사·어미만 붙인 힌트(바다에서)는 규칙 위반이에요.</li>
