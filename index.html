@@ -143,14 +143,14 @@ const log=t=>{S.log.unshift(t);S.log=S.log.slice(0,40)};
 /* 사전 구성: [0, PROPER) 일반 명사 · [PROPER, base) 고유명사 · [base, N) extra.json에서 추가한 외래어·고유명사·신조어
    정답(히든 워드)은 일반 명사 중 외래어 목록(noAns)에 없는 것만. 힌트는 무엇이든 가능. */
 const ENG={vocab:null,idx:null,X:null,nb:null,N:0,D:0,K:30,PROPER:38509,base:0,noAns:new Set(),alias:{},cache:new Map()};
-const DV='7'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
+const DV='8'; // 데이터 바꾸면 올리기 — 옛 캐시와 새 파일이 섞이지 않게
 async function loadEngine(){
   for(let tr=0;tr<3;tr++){
   if(tr){aiState='wait';await new Promise(r=>setTimeout(r,1500*tr))}
   try{
     const get=(u,k)=>fetch(u+'?v='+DV,tr?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error(u);return r[k]()});
     const bin=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-    const [t,v,b,rl,ex,al]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null),get('data/alt.json','json').catch(()=>null)]);
+    const [t,v,b,rl,ex,al,asc]=await Promise.all([get('data/vocab.txt','text'),get('data/vec.b64.txt','text').then(bin),get('data/nb.b64.txt','text').then(bin),get('data/rel.json','json').catch(()=>({})),get('data/extra.json','json').catch(()=>null),get('data/alt.json','json').catch(()=>null),get('data/assoc.txt','text').catch(()=>'')]);
     ENG.rel=rl||{};
     const base=t.split('\n');let ew=(ex&&ex.words)||[];
     if(ew.length){try{if(atob(ex.vec.trim()).length!==ew.length*128||atob(ex.nb.trim()).length!==ew.length*60)ew=[]}catch(e){ew=[]}}
@@ -161,6 +161,8 @@ async function loadEngine(){
       ENG.X=new Int8Array(bx.length+xx.length);ENG.X.set(bx);ENG.X.set(xx,bx.length);
       ENG.nb=new Uint16Array(bn.length+nn.length);ENG.nb.set(bn);ENG.nb.set(nn,bn.length);
     }else{ENG.X=bx;ENG.nb=bn}
+    /* 연상어 목록: 정답 후보 895개마다 방송 AI처럼 강하게 이어지는 말과 점수(도장→태권도 97). 엔진 점수보다 높을 때만 씀 */
+    ENG.assoc=new Map();for(const l of(asc||'').split('\n')){const k=l.indexOf('\t');if(k<1)continue;const m=new Map();for(const x of l.slice(k+1).split(',')){const q=x.lastIndexOf(' ');if(q>0)m.set(x.slice(0,q),+x.slice(q+1))}ENG.assoc.set(l.slice(0,k),m)}
     ENG.alt=new Map();if(al&&al.w){const av=new Int8Array(bin(al.vec));if(av.length===al.w.length*128)al.w.forEach((w,k)=>{if(!ENG.alt.has(w))ENG.alt.set(w,[]);ENG.alt.get(w).push(av.subarray(k*128,k*128+128))})}
     ENG.noAns=new Set((ex&&ex.noAnswer)||[]);ENG.alias=(ex&&ex.alias)||{};
     ENG.D=ENG.X.length/ENG.N;
@@ -344,6 +346,7 @@ function judge(h,w){
   else o={s:3};
   if(R.damp)o.s=Math.round(o.s*R.damp*100)/100;
   o=withRel(o,h,R.base||w);
+  const AS=ENG.assoc&&ENG.assoc.get(h);if(AS){const a=AS.has(w)?AS.get(w):AS.get(R.base);if(a!=null&&a>o.s){o.s=a;delete o.cap}}
   if(R.via&&!(o.rel&&R.damp))o.via=R.via;
   o.key=R.base||w;
   return withOrtho(o,h,R.base||w);
@@ -355,6 +358,7 @@ function aiPick(h,used){
     const ok=w=>!(w.includes(h)||h.includes(w)||used.includes(w));let best=null;
   let n=0;for(const j of t.order){const w=ENG.vocab[j];if(!ok(w))continue;const o=judge(h,w);if(!best||o.s>best.s)best={w,...o};if(++n>=60)break}
   const r=ENG.rel&&ENG.rel[h];
+  const AS=ENG.assoc&&ENG.assoc.get(h);if(AS)for(const[w,a]of AS)if(a<=99&&ENG.idx.has(w)&&ok(w)){const o=judge(h,w);if(!best||o.s>best.s)best={w,...o}}
   if(r)for(const k of['s','h','a'])for(const w of(r[k]||[]))if(ENG.idx.has(w)&&ok(w)){const o=judge(h,w);if(!o.nodict&&(!best||o.s>best.s))best={w,...o}}
   return best;
 }
